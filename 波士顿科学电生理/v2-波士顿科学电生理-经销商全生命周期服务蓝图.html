@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波士顿科学电生理 - 经销商全生命周期服务蓝图 (V2)</title>
+<style>
+    :root {
+        --primary: #0F52BA;
+        --secondary: #00A3E0;
+        --accent: #FF7900;
+        --customer: #EFF6FF;
+        --customer-border: #2563EB;
+        --frontend: #FEF3C7;
+        --frontend-border: #D97706;
+        --backend: #DCFCE7;
+        --backend-border: #059669;
+        --seperator: #E2E8F0;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --danger-bg: #FEE2E2;
+        --danger: #991B1B;
+    }
+    body {
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: #F8F9FA;
+        color: var(--text);
+        margin: 0;
+        padding: 25px;
+        line-height: 1.6;
+    }
+    .container { min-width: 1400px; margin: 0 auto; padding: 0 20px; overflow-x: auto; }
+    .header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 28px 40px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+    .header h1 { margin: 0; font-size: 1.8em; }
+    .header p { margin: 6px 0 0 0; opacity: 0.9; font-size: 0.9em; }
+    .legend {
+        background: white;
+        border: 1px solid var(--seperator);
+        border-radius: 10px;
+        padding: 14px 20px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-size: 0.88em;
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-color { width: 24px; height: 18px; border-radius: 4px; border: 2px solid; }
+    .load-badge {
+        display: inline-block;
+        font-size: 0.72em;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-top: 4px;
+    }
+    .load-high { background: #FDE68A; color: #78350F; }
+    .load-extreme { background: #FECACA; color: #7F1D1D; }
+
+    .pain-line {
+        border-top: 2px dashed #DC2626;
+        margin: 4px 0;
+        padding-top: 5px;
+        font-size: 0.76em;
+        color: var(--danger);
+        line-height: 1.45;
+    }
+
+    /* 蓝图主体：泳道表 */
+    .blueprint {
+        background: white;
+        border: 1px solid var(--seperator);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .stage-row {
+        display: grid;
+        grid-template-columns: 160px repeat(7, minmax(180px, 1fr));
+        min-height: 60px;
+    }
+    .stage-header {
+        background: linear-gradient(180deg, var(--primary), #083a8a);
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        padding: 14px 10px;
+        border-right: 1px solid rgba(255,255,255,0.25);
+        font-size: 0.92em;
+    }
+    .stage-header:last-child { border-right: none; }
+    .stage-title { background: #1e3a8a; font-size: 0.88em; }
+
+    .lane-label {
+        background: #F1F5F9;
+        color: var(--text);
+        padding: 20px 15px;
+        border-right: 2px solid var(--seperator);
+        border-bottom: 2px solid var(--seperator);
+        font-weight: bold;
+        writing-mode: horizontal-tb;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.92em;
+    }
+    .lane-label.cust { background: var(--customer); color: #1e3a8a; border-right-color: var(--customer-border);}
+    .lane-label.front { background: var(--frontend); color: #78350F; border-right-color: var(--frontend-border);}
+    .lane-label.back { background: var(--backend); color: #14532d; border-right-color: var(--backend-border);}
+
+    .lane-cell {
+        padding: 12px 10px;
+        border-right: 1px solid var(--seperator);
+        border-bottom: 1px solid var(--seperator);
+        font-size: 0.8em;
+        line-height: 1.5;
+        vertical-align: top;
+    }
+    .lane-cell.cust { background: #FAFBFF; }
+    .lane-cell.front { background: #FFFEF7; }
+    .lane-cell.back { background: #F8FDFA; }
+    .lane-cell:hover { background: #FFFFFF; box-shadow: inset 0 0 0 2px var(--primary); transition: 0.15s; }
+
+    .step-no {
+        font-weight: bold;
+        color: var(--primary);
+        margin-right: 3px;
+    }
+    .step-action {
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 3px;
+    }
+    .step-detail {
+        color: var(--text-light);
+        font-size: 0.95em;
+    }
+
+    /* 交互行支撑线 */
+    .interaction-row {
+        grid-template-columns: 160px repeat(7, minmax(180px, 1fr));
+        display: grid;
+    }
+    .interaction-line {
+        height: 3px;
+        background: repeating-linear-gradient(90deg, var(--secondary), var(--secondary) 8px, transparent 8px, transparent 16px);
+        margin: 10px 15px;
+        border-radius: 2px;
+        grid-column: 2 / 9;
+    }
+
+    /* 实物证据卡片 */
+    .evidence-wrap {
+        display: grid;
+        grid-template-columns: 160px repeat(7, minmax(180px, 1fr));
+        min-height: 52px;
+    }
+    .evidence-label {
+        background: #F8FAFC;
+        color: var(--text-light);
+        padding: 16px 15px;
+        border-right: 2px solid var(--seperator);
+        border-bottom: 1px solid var(--seperator);
+        font-size: 0.84em;
+        font-weight: 600;
+    }
+    .evidence-cell {
+        padding: 12px 10px;
+        border-right: 1px solid var(--seperator);
+        border-bottom: 1px solid var(--seperator);
+        font-size: 0.76em;
+        color: var(--text-light);
+    }
+
+    /* 痛点卡片总结 */
+    .summary-card {
+        background: white;
+        border: 1px solid var(--seperator);
+        border-radius: 12px;
+        padding: 24px;
+        margin-top: 22px;
+    }
+    .summary-card h2 {
+        color: var(--primary);
+        border-bottom: 2px solid var(--seperator);
+        padding-bottom: 10px;
+        margin-top: 0;
+        font-size: 1.2em;
+    }
+    .pain-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+        gap: 16px;
+    }
+    .pain-card {
+        border-left: 4px solid #DC2626;
+        background: #FEF2F2;
+        padding: 14px 16px;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.88em;
+    }
+    .pain-card h4 {
+        margin: 0 0 6px 0;
+        color: #7F1D1D;
+    }
+    .pain-card p { margin: 0; color: #450A0A; line-height: 1.55; }
+
+    .stage-tag {
+        display: inline-block;
+        background: rgba(255,255,255,0.2);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.78em;
+        margin-top: 4px;
+        font-weight: normal;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>经销商全生命周期服务蓝图 (V2 渠道版)</h1>
+        <p>📌 服务蓝图主体：波士顿科学中国区 · 电生理事业部 · 经销商全生命周期运营</p>
+        <p style="margin-top:5px;">🔒 仅覆盖 原厂 ↔ 经销商 两端可控环节；不深入医院院内系统/临床</p>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item"><div class="legend-color" style="background: var(--customer); border-color: var(--customer-border);"></div>客户侧：区域经销商商务/采购/新人</div>
+        <div class="legend-item"><div class="legend-color" style="background: var(--frontend); border-color: var(--frontend-border);"></div>前台触点：渠道销售/运营/招投标/工程师</div>
+        <div class="legend-item"><div class="legend-color" style="background: var(--backend); border-color: var(--backend-border);"></div>中后台：供应链/财务/合规/学术/ERP</div>
+        <div class="legend-item"><span class="load-badge load-high">高认知负荷</span></div>
+        <div class="legend-item"><span class="load-badge load-extreme">极高认知负荷</span></div>
+    </div>
+
+    <div class="blueprint">
+        <!-- 阶段标题行 -->
+        <div class="stage-row" style="background: linear-gradient(180deg, #1e3a8a, #1e40af);">
+            <div class="stage-header stage-title">📋 服务阶段<br>(Service Stages)</div>
+            <div class="stage-header">① 招募准入<span class="stage-tag">基础保障</span></div>
+            <div class="stage-header">② 订货铺货<span class="stage-tag">营收</span></div>
+            <div class="stage-header">③ 库存/效期/流向<span class="stage-tag">利润</span></div>
+            <div class="stage-header">④ 对账回款<span class="stage-tag">现金流</span></div>
+            <div class="stage-header">⑤ 投标/学术<span class="stage-tag">商机</span></div>
+            <div class="stage-header">⑥ 考核评级<span class="stage-tag">增长</span></div>
+            <div class="stage-header">⑦ 维保培训<span class="stage-tag">留存</span></div>
+        </div>
+
+        <!-- 客户侧泳道 -->
+        <div class="stage-row">
+            <div class="lane-label cust">👥 客户侧动作<br><span style="font-weight:normal; font-size:0.82em;">(Customer)</span></div>
+
+            <div class="lane-cell cust">
+                <div class="step-action"><span class="step-no">C1-1</span>提交意向合作</div>
+                <div class="step-detail">提供营业执照等资料</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C1-2</span>配合资质尽调</div>
+                <div class="step-detail">提交经营许可证/资金流水/医院资源</div>
+                <div class="pain-line">💢 反复补材料、审批透明度低</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C1-3</span>签约获授权开DMS账号</div>
+                <div class="pain-line">💢 合同条款版本不一，审批慢</div>
+            </div>
+
+            <div class="lane-cell cust">
+                <div class="step-action"><span class="step-no">C2-1</span>汇总医院耗材需求</div>
+                <div class="step-detail">收集多家医院手术排期需求</div>
+                <div class="pain-line">💢 需求分散，加急单常漏记</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C2-2</span>DMS系统下采购单</div>
+                <div class="pain-line">💢 纯经验订货，效期损失2-5%</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C2-3</span>收货扫码入库</div>
+                <div class="pain-line">💢 送货迟到无预警影响手术</div>
+            </div>
+
+            <div class="lane-cell cust">
+                <div class="step-action"><span class="step-no">C3-1</span>Excel登记出入库</div>
+                <div class="pain-line">💢 效期人工查，临期才发现→直接报废</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C3-2</span>月度提交库存报表</div>
+                <div class="pain-line">💢 报表制作耗时，真实性偏差大</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C3-3</span>协助窜货核查取证</div>
+                <div class="pain-line">💢 被窜货冲击申诉难、举证难</div>
+            </div>
+
+            <div class="lane-cell cust">
+                <div class="step-action"><span class="step-no">C4-1</span>医院消耗确认拿单</div>
+                <div class="pain-line">💢 拆包与录入时间差→账实不符率高</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C4-2</span>与原厂财务对账</div>
+                <div class="pain-line">💢 条目繁多逐条核对→争议率8-12%</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C4-3</span>账期安排付款</div>
+                <div class="pain-line">💢 账期长90-120天，资金压力大</div>
+            </div>
+
+            <div class="lane-cell cust">
+                <div class="step-action"><span class="step-no">C5-1</span>获取招标信息提支持申请</div>
+                <div class="pain-line">💢 响应期仅7-15天，加急忙中出错</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C5-2</span>核对标书材料提交</div>
+                <div class="pain-line">💢 非专业制作，废标率10-15%</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C5-3</span>组织学术沙龙跟进KOL</div>
+                <div class="pain-line">💢 KOL跟进靠手写，漏跟进严重</div>
+            </div>
+
+            <div class="lane-cell cust">
+                <div class="step-action"><span class="step-no">C6-1</span>季度考核佐证材料</div>
+                <div class="pain-line">💢 数据零散，半天才能整理完</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C6-2</span>申诉沟通定级结果</div>
+                <div class="pain-line">💢 主观印象权重高，腰部感不公</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C6-3</span>获扶持资源/接受整改</div>
+                <div class="step-detail">S级获投标协助/授信；C级整改</div>
+                <div class="pain-line">💢 扶持效果无闭环，ROI不可衡量</div>
+            </div>
+
+            <div class="lane-cell cust">
+                <div class="step-action"><span class="step-no">C7-1</span>电话/企微报设备故障</div>
+                <div class="pain-line">💢 故障电话描述不清，派单不准</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C7-2</span>等工程师确认修复</div>
+                <div class="pain-line">💢 行业3-7天闭环→影响手术排期</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">C7-3</span>新人参加操作培训</div>
+                <div class="pain-line">💢 传统3-6月上手，手册难记</div>
+            </div>
+        </div>
+
+        <!-- 交互线 1 -->
+        <div class="interaction-row">
+            <div style="background: #F8FAFC; border-right: 2px solid var(--seperator); border-bottom: 1px solid var(--seperator);"></div>
+            <div style="grid-column: 2/9; border-bottom: 2px dashed var(--frontend-border); background: transparent;"></div>
+        </div>
+
+        <!-- 前台触点泳道 -->
+        <div class="stage-row">
+            <div class="lane-label front">🎯 前台触点层<br><span style="font-weight:normal; font-size:0.82em;">(Frontstage)</span></div>
+
+            <div class="lane-cell front">
+                <div class="step-action"><span class="step-no">F1-1</span>销售拜访收集意向资料</div>
+                <div class="pain-line">💢 资料肉眼核对，证照PS风险难识别</div>
+                <span class="load-badge load-high">高认知负荷</span>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F1-2</span>销售陪同资质尽调</div>
+                <div class="pain-line">💢 区域重合度靠人工记忆，易引发价格战</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F1-3</span>渠道运营：合同+DMS开户</div>
+                <div class="pain-line">💢 合同模板版本混乱</div>
+            </div>
+
+            <div class="lane-cell front">
+                <div class="step-action"><span class="step-no">F2-1</span>销售协助整理医院需求</div>
+                <div class="step-detail">同步排期、提醒备货</div>
+                <div class="pain-line">💢 靠销售个人经验→覆盖不足</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F2-2</span>渠道运营：订单审核/锁库存</div>
+                <div class="pain-line">💢 人工审核慢，行业3-5天响应</div>
+                <span class="load-badge load-high">高认知负荷</span>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F2-3</span>物流：冷链发货在途跟踪</div>
+                <div class="pain-line">💢 在途异常滞后发现</div>
+            </div>
+
+            <div class="lane-cell front">
+                <div class="step-action"><span class="step-no">F3-1</span>渠道运营：报表催缴核查</div>
+                <div class="pain-line">💢 报表真实性差，核对极耗精力</div>
+                <span class="load-badge load-extreme">极高认知负荷</span>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F3-2</span>销售：催促临期调拨</div>
+                <div class="pain-line">💢 信息传递滞后，调拨协商来不及</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F3-3</span>合规：窜货调查+处罚</div>
+                <div class="pain-line">💢 事后抽查→发现时已过2-3月</div>
+            </div>
+
+            <div class="lane-cell front">
+                <div class="step-action"><span class="step-no">F4-1</span>销售：协助经销商医院催款</div>
+                <div class="pain-line">💢 销售成了催款员→挤占客情拓展</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F4-2</span>渠道运营：对账差异沟通</div>
+                <div class="pain-line">💢 反复协调耗费巨量沟通时间</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F4-3</span>销售：回款进度跟踪</div>
+                <div class="pain-line">💢 进度靠Excel记，易漏→坏账风险</div>
+            </div>
+
+            <div class="lane-cell front">
+                <div class="step-action"><span class="step-no">F5-1</span>招投标专员：解读评分+出初稿</div>
+                <div class="pain-line">💢 每周多标并行，人工极易错漏</div>
+                <span class="load-badge load-extreme">极高认知负荷</span>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F5-2</span>招投标：资质有效期检查</div>
+                <div class="pain-line">💢 多证有效期不一，偶发过期→直接废标</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F5-3</span>销售+学术：活动执行+KOL跟进</div>
+                <div class="pain-line">💢 纪要靠人写，分配靠口头→漏跟进</div>
+            </div>
+
+            <div class="lane-cell front">
+                <div class="step-action"><span class="step-no">F6-1</span>渠道运营：跨系统取数出考核表</div>
+                <div class="pain-line">💢 系统不打通→1-2周才出报表</div>
+                <span class="load-badge load-high">高认知负荷</span>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F6-2</span>销售+区经：评审打分定级</div>
+                <div class="pain-line">💢 主观权重高→关系好坏影响定级</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F6-3</span>销售：落地对应扶持</div>
+                <div class="pain-line">💢 扶持落地效果无持续跟踪</div>
+            </div>
+
+            <div class="lane-cell front">
+                <div class="step-action"><span class="step-no">F7-1</span>客服+售后：派单调度工程师</div>
+                <div class="pain-line">💢 靠人工经验派→响应波动大</div>
+                <span class="load-badge load-high">高认知负荷</span>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F7-2</span>工程师：上门/远程维修</div>
+                <div class="pain-line">💢 备件不足→二次上门率高</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">F7-3</span>临床专员：操作培训+日常答疑</div>
+                <div class="pain-line">💢 同样问题反复答→极度依赖专员精力</div>
+            </div>
+        </div>
+
+        <!-- 交互线 2 -->
+        <div class="interaction-row">
+            <div style="background: #F8FAFC; border-right: 2px solid var(--seperator); border-bottom: 1px solid var(--seperator);"></div>
+            <div style="grid-column: 2/9; border-bottom: 2px dashed var(--backend-border); background: transparent;"></div>
+        </div>
+
+        <!-- 中后台支撑泳道 -->
+        <div class="stage-row">
+            <div class="lane-label back">⚙️ 中后台支撑<br><span style="font-weight:normal; font-size:0.82em;">(Backstage)</span></div>
+
+            <div class="lane-cell back">
+                <div class="step-action"><span class="step-no">B1-1</span>合规部：证照合规审核</div>
+                <div class="pain-line">💢 人工核查效率低，积压延迟审批</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B1-2</span>法务：合同条款审核</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B1-3</span>ERP运维：账号+授信配置</div>
+            </div>
+
+            <div class="lane-cell back">
+                <div class="step-action"><span class="step-no">B2-1</span>供应链：全国仓库存调度</div>
+                <div class="pain-line">💢 需求波动大，无AI预测调拨</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B2-2</span>财务：授信额度核验</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B2-3</span>仓库：拣货冷链出库</div>
+            </div>
+
+            <div class="lane-cell back">
+                <div class="step-action"><span class="step-no">B3-1</span>数据中台：UDI追溯码存储</div>
+                <div class="pain-line">💢 数据存在但未AI挖掘异常</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B3-2</span>合规部：窜货案件审理</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B3-3</span>供应链：跨区调拨物流</div>
+            </div>
+
+            <div class="lane-cell back">
+                <div class="step-action"><span class="step-no">B4-1</span>财务对账部：出具对账明细表</div>
+                <div class="pain-line">💢 差异项跨系统追溯效率极低</div>
+                <span class="load-badge load-extreme">极高认知负荷</span>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B4-2</span>财务：开票认款核销</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B4-3</span>风控：授信动态调整</div>
+                <div class="pain-line">💢 调整滞后，无法实时响应</div>
+            </div>
+
+            <div class="lane-cell back">
+                <div class="step-action"><span class="step-no">B5-1</span>学术部：案例/PPT/KOL库维护</div>
+                <div class="pain-line">💢 案例散落各渠道→检索困难</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B5-2</span>合规：宣传内容审查</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B5-3</span>法务：授权书模板更新</div>
+            </div>
+
+            <div class="lane-cell back">
+                <div class="step-action"><span class="step-no">B6-1</span>数据运营：考核数据中台提取</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B6-2</span>渠道政策部：分级政策迭代</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B6-3</span>财务：授信调整审批</div>
+            </div>
+
+            <div class="lane-cell back">
+                <div class="step-action"><span class="step-no">B7-1</span>售后仓：备件全国库存调度</div>
+                <div class="pain-line">💢 无IoT预测模型→库存结构不合理</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B7-2</span>培训部：课件知识库维护</div>
+                <div class="pain-line">💢 更新不及时，搜索体验差</div>
+                <div class="step-action" style="margin-top:8px;"><span class="step-no">B7-3</span>IoT后台：设备运行日志存分析</div>
+                <div class="pain-line">💢 存数据未做预警→被动响应</div>
+            </div>
+        </div>
+
+        <!-- 实物证据行 -->
+        <div class="evidence-wrap">
+            <div class="evidence-label">📦 实体/数字证据<br>(Physical Evidence)</div>
+            <div class="evidence-cell">📑 授权合同<br>📑 经营许可证<br>🖥️ DMS账号</div>
+            <div class="evidence-cell">🖥️ DMS下单系统<br>📦 冷链箱+温控贴<br>🚚 DHL在途追踪</div>
+            <div class="evidence-cell">📑 月度库存Excel<br>🏷️ UDI追溯码<br>💾 AD风险看板</div>
+            <div class="evidence-cell">📑 对账明细PDF<br>📑 增值税发票<br>📅 销售回款跟踪表</div>
+            <div class="evidence-cell">📄 招标文件<br>📑 历史中标案例库<br>🎥 学术活动直播</div>
+            <div class="evidence-cell">📊 季度考核报表<br>📑 S/A/B/C分级白皮书<br>📧 扶持通知邮件</div>
+            <div class="evidence-cell">🛠️ 售后工单系统<br>📚 操作手册/知识库<br>🎓 培训视频平台</div>
+        </div>
+    </div>
+
+    <!-- 极高认知负荷总结 -->
+    <div class="summary-card">
+        <h2>🚨 蓝图识别：极高/高认知负荷岗位 (AI赋能最佳切入口)</h2>
+        <div class="pain-grid">
+            <div class="pain-card">
+                <h4>渠道运营专员 · 月度库存/对账数据核对 ⚡极高</h4>
+                <p>每月核对数十家经销商提交的库存Excel + 协助对账差异沟通，数据真实性差，人工比对极耗精力，纯时间消耗型工作。<strong>→ AI解决方案：AD平台渠道风险看板+智能对账助手</strong></p>
+            </div>
+            <div class="pain-card">
+                <h4>招投标专员 · 标书制作+资质校验 ⚡极高</h4>
+                <p>每周多标并行，每家医院评分细则不同、资质各异，人工逐条整理错漏率高→废标损失。<strong>→ AI解决方案：投标辅助工具+资质有效期自动校验</strong></p>
+            </div>
+            <div class="pain-card">
+                <h4>财务对账部 · 出具对账明细+差异追溯 ⚡极高</h4>
+                <p>月度对账差异需跨ERP/财务/经销商销售多个系统追溯，效率极低，拉长整体回款周期至90-120天。<strong>→ AI解决方案：智能对账助手+回款催缴自动提醒</strong></p>
+            </div>
+            <div class="pain-card">
+                <h4>渠道销售 · 订单审核/考核取数/派单 · 高频 🔥高</h4>
+                <p>多岗位人工审核+派单+跨系统取数，周期长、主观因素重，影响经销商体验。<strong>→ AI解决方案：AI备货建议+智能派单+自动多维评级系统</strong></p>
+            </div>
+            <div class="pain-card">
+                <h4>临床支持专员 · 新人培训+反复答疑 🔥高</h4>
+                <p>同样问题反复回答，新人上手慢，极度依赖专员个人精力，可复制性差。<strong>→ AI解决方案：智能客服（操作手册问答）+知识库问答</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

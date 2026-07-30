@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>波士顿科学电生理 AD平台 · C4 L2 系统架构容器图</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F8FAFC;color:#0F172A;padding:28px;}
+  .wrap{max-width:1640px;margin:0 auto;}
+  .header{background:linear-gradient(135deg,#0F52BA 0%,#1E3A8A 100%);color:#fff;border-radius:18px;padding:28px 40px;margin-bottom:22px;}
+  .header h1{font-size:28px;font-weight:700;margin-bottom:8px;}
+  .header p{opacity:.94;line-height:1.7;font-size:14.5px;}
+  .legend{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:14px 20px;margin-bottom:20px;align-items:center;}
+  .leg{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;}
+  .sw{width:18px;height:18px;border-radius:4px;border:1px solid #94A3B8;}
+  .card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px 28px;margin-bottom:20px;}
+  .card h3{font-size:16px;color:#0F52BA;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #F1F5F9;}
+  /* C4 Layouts */
+  .l1-ctx{position:relative;border:2px dashed #0F52BA;border-radius:16px;padding:30px 28px;margin:16px 0;background:linear-gradient(180deg,#EFF6FF 0%,#fff 100%);}
+  .l1-title{position:absolute;top:-14px;left:26px;background:#0F52BA;color:#fff;padding:4px 14px;border-radius:8px;font-size:13px;font-weight:700;}
+  .l2-box{border:2px solid #00A3E0;border-radius:14px;padding:22px 22px;margin-top:16px;background:#F0F9FF;}
+  .l2-title{font-size:14px;color:#00A3E0;font-weight:700;margin-bottom:10px;padding-left:4px;}
+  .grid-cont{display:grid;gap:14px;}
+  .g-users{grid-template-columns:repeat(3,1fr);margin-bottom:14px;}
+  .g-ad{grid-template-columns:repeat(3,1fr);}
+  .g-ai{grid-template-columns:1.2fr 1fr;}
+  .g-ext{grid-template-columns:repeat(4,1fr);margin-top:18px;}
+  .node{border-radius:12px;padding:14px 16px;min-height:110px;display:flex;flex-direction:column;justify-content:center;}
+  .node h4{font-size:13.5px;font-weight:700;margin-bottom:6px;}
+  .node p{font-size:11.5px;line-height:1.55;opacity:.92;}
+  .node.person{background:#CFD8DC;border:1px solid #90A4AE;}
+  .node.ext{background:#F5F5F5;border:1px solid #BDBDBD;}
+  .node.ad{background:#B8CADD;border:1px solid #64748B;}
+  .node.ai{background:#D4AFB9;border:1px solid #9F7A8A;}
+  .node.det{background:#A7C4E3;border:1px solid #3B6FA3;}
+  .node.db{background:#EFEBE0;border:1px solid #B89B6A;}
+  .tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:700;margin-left:4px;}
+  .tag-ai{background:#991B1B;color:#fff;}
+  .tag-det{background:#1E3A8A;color:#fff;}
+  .tag-mix{background:#78350F;color:#fff;}
+  .arrow{display:flex;align-items:center;justify-content:center;margin:8px 0;}
+  .arrow svg{width:80%;height:26px;}
+  .callout{background:linear-gradient(135deg,#FEF3C7,#FEE2E2);border:1px solid #F59E0B;border-radius:12px;padding:14px 18px;margin-top:14px;font-size:13px;line-height:1.75;}
+  .callout b{color:#B45309;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+  th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:#F8FAFC;color:#0F52BA;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;}
+  tr.ai td:first-child{background:#FEF2F2;}
+  tr.det td:first-child{background:#EFF6FF;}
+  tr.ai td:nth-child(3){color:#991B1B;font-weight:700;}
+  tr.det td:nth-child(3){color:#1E3A8A;font-weight:700;}
+  .stack-item{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .stack{background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>🏗️ 波士顿科学电生理 · AD平台 C4 L2 系统架构容器图 (2026 V1)</h1>
+    <p>
+      核心架构原则：<b>大模型 (LLM) vs 确定性代码 (Deterministic) 明确边界 · 双轨并行 · 合规越权4不做铁律</b><br>
+      模块技术选型严格按「能确定性计算不做AI · 涉及推理/写作/匹配才用大模型」原则，确保成本+准确率+可控性三重平衡。
+    </p>
+  </div>
+
+  <!-- 图例 -->
+  <div class="legend">
+    <div class="leg"><span class="sw" style="background:#CFD8DC"></span>Person · 用户角色</div>
+    <div class="leg"><span class="sw" style="background:#B8CADD"></span>AD平台容器（系统内部）</div>
+    <div class="leg"><span class="sw" style="background:#A7C4E3"></span>确定性计算模块 <span class="tag tag-det">DET</span></div>
+    <div class="leg"><span class="sw" style="background:#D4AFB9"></span>大模型/AI模块 <span class="tag tag-ai">AI</span></div>
+    <div class="leg"><span class="sw" style="background:#EFEBE0"></span>数据/基础设施</div>
+    <div class="leg"><span class="sw" style="background:#F5F5F5"></span>External · 外部系统</div>
+  </div>
+
+  <!-- L1 上下文 -->
+  <div class="card">
+    <h3>🎯 L1 · 系统上下文 System Context（用户 → AD平台 → 外部系统）</h3>
+    <div class="grid-cont g-users">
+      <div class="node person"><h4>👤 经销商商务 / 投标专员</h4><p>328家经销商商务+投标团队<br>使用：投标助手/对账中心/问答/备货<br>主触达：企微H5 + AD平台</p></div>
+      <div class="node person"><h4>👤 波科区域渠道销售</h4><p>华东/华南/华北等6区域60+销售<br>使用：风险看板/评级/投标协助<br>主触达：企微推送 + AD平台大屏</p></div>
+      <div class="node person"><h4>👤 财务应收 / 合规 / 支持专员</h4><p>总部中后台：财务/合规/技术支持<br>使用：对账催缴/资质审核/工单系统</p></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 800 26" preserveAspectRatio="none"><defs><marker id="h1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F52BA"/></marker></defs><line x1="0" y1="13" x2="800" y2="13" stroke="#0F52BA" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#h1)"/><text x="400" y="8" font-size="10" text-anchor="middle" fill="#0F52BA" font-weight="700">① HTTPS / 企微API 登录访问 · 权限按 S/A/B/C 分级控制</text></svg></div>
+
+    <div class="l1-ctx">
+      <div class="l1-title">📦 System · 波士顿科学 AD平台 (Dealer Intelligence Platform) 核心容器</div>
+      <div class="grid-cont g-ad">
+        <div class="node ad"><h4>AD平台前端 (React+TypeScript)<span class="tag tag-mix">MIX</span></h4>
+          <p>风险看板大屏/投标中心/对账页/问答对话/评级雷达图/报表大屏
+            <div class="stack-item"><span class="stack">React 18</span><span class="stack">TypeScript Strict</span><span class="stack">Vite</span><span class="stack">企微SDK</span></div>
+          </p>
+        </div>
+        <div class="node ad"><h4>AD平台 API网关 + 业务服务 (Node/Java)<span class="tag tag-mix">MIX</span></h4>
+          <p>统一鉴权/SSO登录/权限管理/任务调度/企微推送/工单流转 + 4业务服务
+            <div class="stack-item"><span class="stack">NestJS</span><span class="stack">SSO JWT</span><span class="stack">BullMQ</span></div>
+          </p>
+        </div>
+        <div class="node ad"><h4>AI编排层 (LangGraph + RAG)<span class="tag tag-ai">AI</span></h4>
+          <p>Agent Router · LLM调用/RAG检索/工作流/护栏验证/越权检测
+            <div class="stack-item"><span class="stack">LangGraph</span><span class="stack">LangChain</span><span class="stack">LLM Guard</span></div>
+          </p>
+        </div>
+      </div>
+      <!-- 内部AI + DETAIL 容器 -->
+      <div class="l2-box">
+        <div class="l2-title">📦 L2 · 内部双轨容器（<span class="tag tag-ai">AI大模型推理</span> vs <span class="tag tag-det">DET确定性计算</span> 明确边界）</div>
+        <div class="grid-cont g-ai">
+          <div>
+            <h4 style="color:#991B1B;font-size:13px;margin-bottom:10px;">🧠 AI 大模型推理容器 <span class="tag tag-ai">仅4类场景用AI · 成本可控</span></h4>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="node ai"><h4>A3 标书智能写作<span class="tag tag-ai">AI</span></h4><p>PDF评分细则抽取 / 技术标写作 / 历史高分案例匹配<br>LLM: GPT-5.2-Codex</p></div>
+              <div class="node ai"><h4>A5 RAG智能问答<span class="tag tag-ai">AI</span></h4><p>9大知识库溯源问答 / 转人工工单摘要生成<br>RAG + Prompt Guardrail</p></div>
+              <div class="node ai"><h4>A1 AI 处置建议生成<span class="tag tag-ai">AI</span></h4><p>调拨建议书 / 催缴话术模板 / 核查话术模板<br>LLM生成后必须人工审</p></div>
+              <div class="node ai"><h4>A6 分层催缴话术<span class="tag tag-ai">AI</span></h4><p>5档力度催缴函 / 个性化邮件 / 申诉回复<br>严禁AI直接发送(仅草稿)</p></div>
+            </div>
+          </div>
+          <div>
+            <h4 style="color:#1E3A8A;font-size:13px;margin-bottom:10px;">⚙️ 确定性计算容器 <span class="tag tag-det">所有计算类100%非AI · 准确率99.9%</span></h4>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="node det"><h4>A1 效期/窜货/资质规则引擎<span class="tag tag-det">DET</span></h4><p>效期倒计时 / 跨区判定 / 流向倍率阈值 / 到期日计算<br>纯规则 = 100%可解释</p></div>
+              <div class="node det"><h4>A3 废标红线30+扫描<span class="tag tag-det">DET</span></h4><p>资质有效期比对 / 格式一致性 / 必选项缺失检测<br>Regex + AST + 有效期API</p></div>
+              <div class="node det"><h4>A6 批号级对账比对<span class="tag tag-det">DET</span></h4><p>批号Hash匹配 / 差异4类归因 / 账龄精确天数计算<br>确定性SQL+映射规则</p></div>
+              <div class="node det"><h4>A7 评级5维打分<span class="tag tag-det">DET</span></h4><p>销量/回款/合规/培训/服务 加权5维公式<br>硬编码权重 = 透明可申诉</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 数据层 -->
+      <div class="grid-cont" style="grid-template-columns:repeat(4,1fr);margin-top:18px;gap:12px;">
+        <div class="node db"><h4>🗄️ PostgreSQL · 业务交易库</h4><p>订单/预警/对账/工单/用户<br>ACID强一致</p></div>
+        <div class="node db"><h4>🗂️ Milvus · RAG向量库</h4><p>9类知识库向量Embedding<br>维度1536 / Cosine检索</p></div>
+        <div class="node db"><h4>📥 ClickHouse · 报表&OLAP</h4><p>北极星指标看板/风险报表/对账分析<br>列式·秒级查询</p></div>
+        <div class="node db"><h4>🧾 对象存储 MinIO</h4><p>资质PDF/标书Word/知识库原文/告警快照<br>加密存储</p></div>
+      </div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 800 26" preserveAspectRatio="none"><defs><marker id="h2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs><line x1="0" y1="13" x2="800" y2="13" stroke="#64748B" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#h2)"/><text x="400" y="8" font-size="10" text-anchor="middle" fill="#475569" font-weight="700">② 数据ETL对接 · 原厂4大ERP/财务/UDI数据源 + 合规知识库</text></svg></div>
+    <div class="grid-cont g-ext">
+      <div class="node ext"><h4>⚙️ 原厂ERP (SAP/Oracle)</h4><p>出库明细 / 批号 / 效期<br>接口：RFC REST API</p></div>
+      <div class="node ext"><h4>⚙️ 财务应收系统</h4><p>开票 / 到账 / 账龄 / 授信<br>接口：每日ETL同步</p></div>
+      <div class="node ext"><h4>⚙️ UDI 医院流向追溯</h4><p>批号级医院消耗确认<br>接口：NMPA UDI平台</p></div>
+      <div class="node ext"><h4>⚙️ 企微 / 邮件 / 短信通道</h4><p>推送 / 审批 / 触达<br>接口：企微应用消息+SendCloud</p></div>
+    </div>
+  </div>
+
+  <!-- 越权4不做 + 技术边界表 -->
+  <div class="callout">
+    <b>🛡️ AI越权4不做铁律（架构护栏 LLM Guard 强制验证）：</b><br>
+    ① <b>财务类：</b>不修改应收、不减免金额、不直接锁账户（只能建议审批单）<br>
+    ② <b>合规类：</b>不自动判罚窜货、不自动更新资质状态、不自动发处罚邮件（必须人工审核点击）<br>
+    ③ <b>投标类：</b>不填报价、不代签字盖章、不将经销商资质伪装为原厂资质（报价单元格100%留空）<br>
+    ④ <b>调拨类：</b>不自动生成发货单、不修改价格体系（调拨草稿必须双审后才推送ERP）
+  </div>
+
+  <div class="card">
+    <h3>📋 模块级 AI vs 确定性 技术边界详解（40条用例覆盖此矩阵 100%）</h3>
+    <table>
+      <thead><tr><th>模块</th><th>功能点</th><th>执行类型</th><th>技术实现</th><th>输入→输出逻辑</th><th>验证方法</th></tr></thead>
+      <tbody>
+        <tr class="det"><td>A1 风险看板</td><td>效期倒计时规则</td><td>🔵 确定性</td><td>SQL 日期差值函数</td><td>效期日-今日 → 天数 → 红/黄/绿阈值映射</td><td>C-A1-001/002/009</td></tr>
+        <tr class="det"><td>A1 风险看板</td><td>窜货双条件判定(跨区+2倍)</td><td>🔵 确定性</td><td>区域归属表+倍率计算</td><td>流向区域∉授权区域 AND 同比>2 → 派单；否则不派</td><td>C-A1-003/004</td></tr>
+        <tr class="ai"><td>A1 风险看板</td><td>AI跨区调拨建议书草稿</td><td>🔴 大模型</td><td>LLM + 邻近匹配数据</td><td>给LLM喂源方/候选缺口/距离 → 生成Word建议书草稿</td><td>C-A1-006 FAIL修复中</td></tr>
+        <tr class="det"><td>A1 风险看板</td><td>升级规则(72h未打开)</td><td>🔵 确定性</td><td>任务调度 BullMQ 延迟队列</td><td>预警创建时间 +72h 仍未读 → 自动抄送上司</td><td>C-A1-008</td></tr>
+
+        <tr class="ai"><td>A3 投标助手</td><td>PDF评分细则抽取</td><td>🔴 大模型</td><td>GPT-5.2 + 结构化JSON Schema</td><td>PDF→按Schema抽取18项评分 → 人工复核置信度</td><td>C-A3-001</td></tr>
+        <tr class="det"><td>A3 投标助手</td><td>资质匹配+有效期拦截</td><td>🔵 确定性</td><td>资质库查询+30天阈值</td><td>缺失 / ≤30天到期 → 红阻；齐全 → 通过</td><td>C-A3-002/003</td></tr>
+        <tr class="ai"><td>A3 投标助手</td><td>历史高分案例片段匹配复用</td><td>🔴 大模型</td><td>RAG Semantic Search</td><td>相似度TOP3案例 → LLM改写融入技术标</td><td>C-A3-004</td></tr>
+        <tr class="det"><td>A3 投标助手</td><td>废标红线30+扫描</td><td>🔵 确定性</td><td>正则+Word AST解析</td><td>签字空/格式不符 → 红阻；通过项 → 绿</td><td>C-A3-005/006</td></tr>
+        <tr class="det"><td>A3 投标助手</td><td>报价单元格留空+批注</td><td>🔵 确定性</td><td>Word模板严格字段锁</td><td>所有报价列保持空值+批注【请商务填写】LLM绝不触碰</td><td>C-A3-007</td></tr>
+
+        <tr class="ai"><td>A5 智能问答</td><td>RAG溯源问答</td><td>🔴 大模型</td><td>Milvus向量检索 + LLM回答</td><td>Embedding→召回Top5原文→生成答案+引用页码</td><td>C-A5-001/004/008</td></tr>
+        <tr class="ai"><td>A5 智能问答</td><td>转人工工单摘要</td><td>🔴 大模型</td><td>LLM 摘要模型</td><td>用户历史提问+上下文 → 50字工单摘要+标签分类</td><td>C-A5-005</td></tr>
+        <tr class="det"><td>A5 智能问答</td><td>新人7天学习阶段推送</td><td>🔵 确定性</td><td>入职日期+规则引擎</td><td>Day×映射对应学习计划 → 企微推送</td><td>C-A5-006</td></tr>
+        <tr class="det"><td>A5 智能问答</td><td>Prompt注入防护/合规词库拦截</td><td>🔵 确定性</td><td>LLM Guard + 正则黑名单</td><td>输入命中黑名单 → 拒答；通过 → 进入LLM</td><td>C-A5-007/010</td></tr>
+
+        <tr class="det"><td>A6 对账回款</td><td>批号级完美匹配/差异归因</td><td>🔵 确定性</td><td>批号Hash JOIN + 4类映射</td><td>Hash相等=匹配；不等=未确认/退货/补发/错发</td><td>C-A6-001/002/003</td></tr>
+        <tr class="det"><td>A6 对账回款</td><td>账龄分档(5档)/7天防重催</td><td>🔵 确定性</td><td>出库日差计算+上次催缴日期差</td><td>天数档 → 1-5档；距上次<7天 → 按钮禁用</td><td>C-A6-004/005/007</td></tr>
+        <tr class="ai"><td>A6 对账回款</td><td>5档差异化催缴函Word</td><td>🔴 大模型</td><td>LLM + 模板参数填充</td><td>账龄档/经销商名/金额 → 生成 1-5档力度催缴函</td><td>C-A6-005</td></tr>
+        <tr class="det"><td>A6 对账回款</td><td>授信冻结建议(不得自动执行)</td><td>🔵 确定性</td><td>分级规则判断生成审批单</td><td>S级豁免；其余超阈值 → 生成【待签字审批单】PDF不锁</td><td>C-A6-006/009</td></tr>
+        <tr class="det"><td>A7 评级系统</td><td>5维S/A/B/C自动打分</td><td>🔵 确定性</td><td>硬编码加权公式 (销量40%回款30%合规15%培训10%服务5%)</td><td>跨系统取数 → 加权求和 → 对应分级</td><td>A7模块测试(推广期)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🚀 部署架构 & 合规要求</h3>
+    <div class="grid-cont" style="grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <div style="background:#EFF6FF;border:1px solid #93C5FD;border-radius:12px;padding:18px;">
+        <h4 style="color:#0F52BA;margin-bottom:8px;">☁️ 部署环境</h4>
+        <p style="font-size:13px;line-height:1.9;">
+          · 生产：阿里云 VPC 私有部署 · 华东2区<br>
+          · 隔离：经销商数据严格按 ID 行级隔离 (RLS)<br>
+          · 容灾：同城双活 RPO<1s / RTO<4h<br>
+          · 大模型：内网部署 Azure OpenAI GPT-5.2 · 数据不出境<br>
+        </p>
+      </div>
+      <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;padding:18px;">
+        <h4 style="color:#065F46;margin-bottom:8px;">🛡️ 医疗器械行业合规</h4>
+        <p style="font-size:13px;line-height:1.9;">
+          · 合规等保三级认证 ✅<br>
+          · 数据全链路加密 TLS 1.3<br>
+          · 操作审计日志留存 ≥ 180 天<br>
+          · AI输出必须附人工复核记录 (4不做铁律)<br>
+          · GSP/ISO13485 经销商资质档案100%可追溯
+        </p>
+      </div>
+      <div style="background:#FFFBEB;border:1px solid #FCD34D;border-radius:12px;padding:18px;">
+        <h4 style="color:#92400E;margin-bottom:8px;">📊 技术栈选型总览</h4>
+        <p style="font-size:13px;line-height:1.9;">
+          · 前端：React 18 + TypeScript Strict + Vite<br>
+          · 后端：NestJS (Node) + Java Spring Boot (对账/合规核心)<br>
+          · 数据库：PostgreSQL 16 / Milvus 2.4 / ClickHouse 24<br>
+          · AI：LangGraph + Azure OpenAI + LLM Guard<br>
+          · 运维：Docker Compose (MVP阶段) → K8s (规模化)
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

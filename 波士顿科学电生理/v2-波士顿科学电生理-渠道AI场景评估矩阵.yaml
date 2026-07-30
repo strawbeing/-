@@ -1,0 +1,81 @@
+title: "波士顿科学电生理 - 渠道AI场景综合评估矩阵 (V2 经销商专用)"
+useCases:
+  - id: "A1"
+    name: "渠道风险智能预警看板 (效期/窜货/资质合规)"
+    userCount: 5
+    usageFrequency: 5
+    businessValue: 5
+    dataComplexity: 3
+    aiDesignComplexity: 3
+    integrationComplexity: 2
+    knowledgeComplexity: 4
+
+  - id: "A2"
+    name: "AI智能备货与前置货柜推荐系统"
+    userCount: 4
+    usageFrequency: 5
+    businessValue: 5
+    dataComplexity: 4
+    aiDesignComplexity: 4
+    integrationComplexity: 2
+    knowledgeComplexity: 3
+
+  - id: "A3"
+    name: "投标资料自动生成与资质合规校验"
+    userCount: 4
+    usageFrequency: 5
+    businessValue: 5
+    dataComplexity: 3
+    aiDesignComplexity: 3
+    integrationComplexity: 1
+    knowledgeComplexity: 4
+
+  - id: "A4"
+    name: "经销商资质智能识别与准入评估"
+    userCount: 2
+    usageFrequency: 2
+    businessValue: 3
+    dataComplexity: 3
+    aiDesignComplexity: 3
+    integrationComplexity: 2
+    knowledgeComplexity: 3
+
+  - id: "A5"
+    name: "经销商智能问答助手 (操作/政策/维保7x24h)"
+    userCount: 5
+    usageFrequency: 5
+    businessValue: 4
+    dataComplexity: 2
+    aiDesignComplexity: 2
+    integrationComplexity: 1
+    knowledgeComplexity: 3
+
+  - id: "A6"
+    name: "智能对账助手与回款催缴提醒机器人"
+    userCount: 5
+    usageFrequency: 5
+    businessValue: 5
+    dataComplexity: 2
+    aiDesignComplexity: 2
+    integrationComplexity: 3
+    knowledgeComplexity: 2
+
+  - id: "A7"
+    name: "经销商多维评级自动打分与扶持匹配"
+    userCount: 3
+    usageFrequency: 3
+    businessValue: 4
+    dataComplexity: 4
+    aiDesignComplexity: 3
+    integrationComplexity: 2
+    knowledgeComplexity: 4
+
+  - id: "A8"
+    name: "学术会议纪要自动生成与KOL跟进线索分级"
+    userCount: 4
+    usageFrequency: 4
+    businessValue: 3
+    dataComplexity: 3
+    aiDesignComplexity: 3
+    integrationComplexity: 1
+    knowledgeComplexity: 3

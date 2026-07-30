@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波士顿科学电生理 - 渠道AI场景评估矩阵 (V2 经销商专用)</title>
+<style>
+    :root {
+        --primary: #0F52BA;
+        --secondary: #00A3E0;
+        --accent: #FF7900;
+        --text: #0f172a;
+        --text-light: #64748b;
+        --card: #FFFFFF;
+        --bg: #F8F9FA;
+        --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 28px;
+        line-height: 1.6;
+    }
+    .container { width: 85%; max-width: 1200px; margin: 0 auto; }
+    .header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 30px 40px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .header h1 { margin: 0; font-size: 1.85em; }
+    .header p { margin: 6px 0 0 0; opacity: 0.92; font-size: 0.92em; }
+
+    .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 25px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+        color: var(--primary);
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 10px;
+        margin-top: 0;
+        font-size: 1.2em;
+    }
+    .card h3 { margin-top: 0; color: #1e293b; }
+
+    details { margin: 8px 0; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; background: #F8FAFC; }
+    summary { cursor: pointer; font-weight: 600; color: var(--primary); outline: none; }
+    summary:hover { text-decoration: underline; }
+
+    /* 打分标准折叠 */
+    .criteria-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+    }
+    .criteria-item {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 0.84em;
+    }
+    .criteria-item h4 { margin: 0 0 6px 0; color: var(--primary); }
+    .criteria-item ul { padding-left: 18px; margin: 0; color: var(--text-light); }
+    .tag-dim { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 0.75em; margin-right: 4px; font-weight: 600;}
+    .tag-benefit { background: #DBEAFE; color: #1E40AF;}
+    .tag-cost { background: #FCE7F3; color: #9D174D;}
+
+    /* 5x5 矩阵网格 */
+    .matrix-grid-wrap {
+        position: relative;
+        padding: 25px 0 15px 45px;
+    }
+    .matrix-label-y {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%) rotate(-90deg);
+        transform-origin: left center;
+        font-weight: bold;
+        color: var(--primary);
+        font-size: 0.9em;
+        letter-spacing: 2px;
+        white-space: nowrap;
+    }
+    .matrix-label-x {
+        text-align: center;
+        font-weight: bold;
+        color: var(--primary);
+        margin-top: 10px;
+        font-size: 0.9em;
+        letter-spacing: 2px;
+    }
+    .matrix-5x5 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+        grid-template-rows: repeat(5, 110px);
+        gap: 4px;
+        background: var(--border);
+        padding: 3px;
+        border-radius: 10px;
+    }
+    .grid-cell {
+        border-radius: 6px;
+        padding: 6px;
+        overflow: auto;
+        font-size: 0.74em;
+        position: relative;
+    }
+    .grid-cell .cell-coord {
+        position: absolute; top: 2px; right: 4px;
+        font-size: 0.72em; color: var(--text-light); opacity: 0.6;
+    }
+    .grid-label-col {
+        position: relative;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: bold;
+        background: transparent !important;
+        padding: 0 !important;
+        border: 2px dashed var(--border);
+        color: var(--text-light);
+        font-size: 0.78em;
+    }
+    .usecase-pill {
+        background: white;
+        border-left: 4px solid;
+        border-radius: 4px;
+        padding: 4px 7px;
+        margin-bottom: 3px;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .usecase-pill:hover { transform: translateX(2px); box-shadow: 0 2px 5px rgba(0,0,0,0.12);}
+    .pill-id { font-weight: bold; font-size: 0.9em; padding: 0 2px; color: inherit;}
+    .pill-name { display: inline; }
+
+    /* 维度评分表格 */
+    .table-scores {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86em;
+        margin-top: 10px;
+    }
+    .table-scores th, .table-scores td {
+        border: 1px solid var(--border);
+        padding: 9px 10px;
+        text-align: center;
+    }
+    .table-scores th {
+        background: #F1F5F9;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    .table-scores td.name { text-align: left; font-weight: 600; }
+    .score-bar {
+        height: 18px;
+        border-radius: 4px;
+        position: relative;
+        background: #F1F5F9;
+        overflow: hidden;
+    }
+    .score-bar .fill {
+        position: absolute;
+        height: 100%;
+        top: 0; left: 0;
+        border-radius: 4px;
+    }
+    .score-bar .lbl {
+        position: absolute;
+        right: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.82em;
+        font-weight: bold;
+        z-index: 2;
+    }
+    .benefit-bar { background: linear-gradient(90deg, #DBEAFE, #93C5FD); color: #1E40AF;}
+    .cost-bar { background: linear-gradient(90deg, #FCE7F3, #F9A8D4); color: #9D174D;}
+
+    .rank-badge {
+        display: inline-block;
+        width: 26px; height: 26px; line-height: 26px;
+        text-align: center; border-radius: 50%;
+        color: white; font-weight: bold; font-size: 0.84em;
+    }
+    .r1 { background: linear-gradient(135deg,#FBBF24,#F59E0B);}
+    .r2 { background: linear-gradient(135deg,#E5E7EB,#9CA3AF);}
+    .r3 { background: linear-gradient(135deg,#F59E0B,#92400E);}
+    .r4,.r5,.r6,.r7,.r8 { background: var(--secondary);}
+
+    @media (max-width: 820px) {
+        .container { width: 98%; padding: 0; }
+        .matrix-5x5 { grid-template-rows: repeat(5, 140px);}
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>渠道AI场景综合评估矩阵 (经销商专用 V2)</h1>
+    <p>📌 评估对象：波士顿科学中国区 · 电生理渠道经销商管理 8 个 AI 机会场景</p>
+    <p style="margin-top:5px;">📊 7维度 1-5分打分 | 5x5 收益-成本象限定位 | 优先级综合评分 = Benefit³ / Cost⁴</p>
+</div>
+
+<div class="card">
+    <h2>📐 7维度打分标准说明 (点击展开)</h2>
+    <details open>
+        <summary>✅ 3个收益维度 Benefit (越高越好)</summary>
+        <div class="criteria-grid">
+            <div class="criteria-item">
+                <h4><span class="tag-dim tag-benefit">B1</span> 用户覆盖 userCount</h4>
+                <ul><li>1分：极小众 (<10人)</li><li>2分：小众</li><li>3分：中等覆盖 (部门级)</li><li>4分：广覆盖 (公司级)</li><li>5分：极大覆盖 (全渠道+全经销商)</li></ul>
+            </div>
+            <div class="criteria-item">
+                <h4><span class="tag-dim tag-benefit">B2</span> 使用频率 usageFrequency</h4>
+                <ul><li>1分：极少 (年/次)</li><li>2分：低频 (月/次)</li><li>3分：中频 (周/次)</li><li>4分：高频 (日/次)</li><li>5分：持续 (全天多单)</li></ul>
+            </div>
+            <div class="criteria-item">
+                <h4><span class="tag-dim tag-benefit">B3</span> 商业价值 businessValue</h4>
+                <ul><li>1分：最小价值</li><li>2分：低价值/辅助</li><li>3分：中等价值</li><li>4分：高价值/核心支撑</li><li>5分：关键战略性 (直接提升营收或利润)</li></ul>
+            </div>
+        </div>
+    </details>
+    <details style="margin-top: 12px;">
+        <summary>⚠️ 4个成本复杂度维度 Cost (越低越好)</summary>
+        <div class="criteria-grid">
+            <div class="criteria-item">
+                <h4><span class="tag-dim tag-cost">C1</span> 数据复杂度 dataComplexity</h4>
+                <ul><li>1分：简单 (结构化单表)</li><li>2分：较简单</li><li>3分：中等 (多表联合)</li><li>4分：复杂 (多源异构)</li><li>5分：极复杂 (非结构化+多源)</li></ul>
+            </div>
+            <div class="criteria-item">
+                <h4><span class="tag-dim tag-cost">C2</span> AI设计复杂度 aiDesignComplexity</h4>
+                <ul><li>1分：简单 (规则即可)</li><li>2分：简单ML/RAG</li><li>3分：中等 (多Agent协同)</li><li>4分：复杂 (多模态+模型微调)</li><li>5分：极难 (新型算法/科研级)</li></ul>
+            </div>
+            <div class="criteria-item">
+                <h4><span class="tag-dim tag-cost">C3</span> 集成复杂度 integrationComplexity</h4>
+                <ul><li>1分：完全独立 (零集成)</li><li>2分：简单 (单个API)</li><li>3分：中等 (2-3系统对接)</li><li>4分：复杂 (跨部门多系统)</li><li>5分：跨企业级集成</li></ul>
+            </div>
+            <div class="criteria-item">
+                <h4><span class="tag-dim tag-cost">C4</span> 知识领域复杂度 knowledgeComplexity</h4>
+                <ul><li>1分：通用常识</li><li>2分：通用行业知识</li><li>3分：中等 (垂直行业规则)</li><li>4分：精深 (专业领域)</li><li>5分：极精深 (医械合规+行业KnowHow)</li></ul>
+            </div>
+        </div>
+    </details>
+</div>
+
+<div class="card">
+    <h2>🎯 5x5 优先级矩阵 (收益 ↑  vs  复杂度 →)</h2>
+    <div style="font-size: 0.88em; color: var(--text-light); margin-bottom: 8px;">
+        点击矩阵中的色块可查看场景详情（悬停高亮）；象限颜色：🟩 Quick Wins | 🟧 Big Bets | 🩶 Fill-ins | 🟥 Avoid
+    </div>
+    <div class="matrix-grid-wrap">
+        <span class="matrix-label-y">Benefit 收益维度 (越高越好) ↑</span>
+        <div class="matrix-5x5">
+            <!-- Row 5 (Y=5) -->
+            <div class="grid-cell" style="background:#dcfce7;"><span class="cell-coord">Y5,X1</span>
+                <div class="usecase-pill" style="border-color:#059669;" onclick="showDetail('A6')"><span class="pill-id" style="color:#059669;">A6</span> <span class="pill-name">对账助手+回款催缴</span></div>
+            </div>
+            <div class="grid-cell" style="background:#dcfce7;"><span class="cell-coord">Y5,X2</span>
+                <div class="usecase-pill" style="border-color:#059669;" onclick="showDetail('A1')"><span class="pill-id" style="color:#059669;">A1</span> <span class="pill-name">渠道风险预警看板</span></div>
+                <div class="usecase-pill" style="border-color:#059669;" onclick="showDetail('A3')"><span class="pill-id" style="color:#059669;">A3</span> <span class="pill-name">投标资料自动生成+校验</span></div>
+                <div class="usecase-pill" style="border-color:#059669;" onclick="showDetail('A5')"><span class="pill-id" style="color:#059669;">A5</span> <span class="pill-name">经销商智能问答助手</span></div>
+            </div>
+            <div class="grid-cell" style="background:#fffbeb;"><span class="cell-coord">Y5,X3</span>
+                <div class="usecase-pill" style="border-color:#F59E0B;" onclick="showDetail('A2')"><span class="pill-id" style="color:#F59E0B;">A2</span> <span class="pill-name">AI备货+前置货柜推荐</span></div>
+            </div>
+            <div class="grid-cell" style="background:#fffbeb;"><span class="cell-coord">Y5,X4</span></div>
+            <div class="grid-cell" style="background:#fff7ed;"><span class="cell-coord">Y5,X5</span></div>
+            <!-- Row 4 -->
+            <div class="grid-cell" style="background:#dcfce7;"><span class="cell-coord">Y4,X1</span></div>
+            <div class="grid-cell" style="background:#fffcf0;"><span class="cell-coord">Y4,X2</span>
+                <div class="usecase-pill" style="border-color:#F59E0B;" onclick="showDetail('A8')"><span class="pill-id" style="color:#F59E0B;">A8</span> <span class="pill-name">会议纪要+KOL线索分级</span></div>
+            </div>
+            <div class="grid-cell" style="background:#fffbeb;"><span class="cell-coord">Y4,X3</span>
+                <div class="usecase-pill" style="border-color:#F59E0B;" onclick="showDetail('A7')"><span class="pill-id" style="color:#F59E0B;">A7</span> <span class="pill-name">经销商多维评级打分</span></div>
+            </div>
+            <div class="grid-cell" style="background:#fffbeb;"><span class="cell-coord">Y4,X4</span></div>
+            <div class="grid-cell" style="background:#fff7ed;"><span class="cell-coord">Y4,X5</span></div>
+            <!-- Row 3 -->
+            <div class="grid-cell" style="background:#fffcf0;"><span class="cell-coord">Y3,X1</span></div>
+            <div class="grid-cell" style="background:#fffcf0;"><span class="cell-coord">Y3,X2</span>
+                <div class="usecase-pill" style="border-color:#06b6d4;" onclick="showDetail('A4')"><span class="pill-id" style="color:#06b6d4;">A4</span> <span class="pill-name">资质智能识别准入评估</span></div>
+            </div>
+            <div class="grid-cell" style="background:#fffcf0;"><span class="cell-coord">Y3,X3</span></div>
+            <div class="grid-cell" style="background:#fffcf0;"><span class="cell-coord">Y3,X4</span></div>
+            <div class="grid-cell" style="background:#fffcf0;"><span class="cell-coord">Y3,X5</span></div>
+            <!-- Row 2 -->
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y2,X1</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y2,X2</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y2,X3</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y2,X4</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y2,X5</span></div>
+            <!-- Row 1 -->
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y1,X1</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y1,X2</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y1,X3</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y1,X4</span></div>
+            <div class="grid-cell" style="background:#f8fafc;"><span class="cell-coord">Y1,X5</span></div>
+        </div>
+        <div class="matrix-label-x">→ Cost 成本复杂度维度 (越低越好)</div>
+    </div>
+    <!-- 图例 -->
+    <div style="margin-top:20px; display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; font-size:0.84em;">
+        <div style="background:#dcfce7; padding:8px 12px; border-radius:6px;"><strong style="color:#065F46;">🟩 Quick Wins</strong> 高收益+低成本，3-6月落地</div>
+        <div style="background:#fffbeb; padding:8px 12px; border-radius:6px;"><strong style="color:#92400E;">🟧 Big Bets</strong> 高收益+高成本，6-12月战略攻坚</div>
+        <div style="background:#f8fafc; padding:8px 12px; border-radius:6px;"><strong style="color:#475569;">🩶 Fill-ins</strong> 低成本+低收益，中长期基建</div>
+        <div style="background:#fef2f2; padding:8px 12px; border-radius:6px;"><strong style="color:#7F1D1D;">🟥 Avoid</strong> 高成本+低收益，避免投入</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>🏆 8个场景综合评分排名</h2>
+    <p style="font-size:0.86em; color:var(--text-light);">综合评分公式：Priority = (B1*B2*B3) / (C1+C2+C3+C4) &nbsp; 越大越优先</p>
+    <table class="table-scores">
+        <thead>
+            <tr>
+                <th style="width:55px;">排名</th>
+                <th style="width:70px;">ID</th>
+                <th style="min-width:240px;">AI场景名称</th>
+                <th>优先级<br>Score</th>
+                <th>B1 用户<br>覆盖</th>
+                <th>B2 使用<br>频率</th>
+                <th>B3 商业<br>价值</th>
+                <th>收益<br>均值</th>
+                <th>C1 数据<br>复杂度</th>
+                <th>C2 AI<br>设计</th>
+                <th>C3 集成<br>复杂度</th>
+                <th>C4 知识<br>领域</th>
+                <th>成本<br>均值</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="rank-badge r1">1</span></td>
+                <td><strong style="color:#059669;">A6</strong></td>
+                <td class="name" onclick="showDetail('A6')" style="cursor:pointer;">智能对账助手与回款催缴提醒机器人</td>
+                <td><strong style="color:#059669;font-size:1.1em;">11.25</strong></td>
+                <td>5</td><td>5</td><td>5</td><td><strong>5.00</strong></td>
+                <td>2</td><td>2</td><td>3</td><td>2</td><td>2.25</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge r2">2</span></td>
+                <td><strong style="color:#059669;">A5</strong></td>
+                <td class="name" onclick="showDetail('A5')" style="cursor:pointer;">经销商智能问答助手 (操作/政策/维保)</td>
+                <td><strong style="color:#059669;">11.11</strong></td>
+                <td>5</td><td>5</td><td>4</td><td><strong>4.67</strong></td>
+                <td>2</td><td>2</td><td>1</td><td>3</td><td>2.00</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge r3">3</span></td>
+                <td><strong style="color:#059669;">A3</strong></td>
+                <td class="name" onclick="showDetail('A3')" style="cursor:pointer;">投标资料自动生成与资质合规校验</td>
+                <td><strong style="color:#059669;">8.93</strong></td>
+                <td>4</td><td>5</td><td>5</td><td><strong>4.67</strong></td>
+                <td>3</td><td>3</td><td>1</td><td>4</td><td>2.75</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge r4">4</span></td>
+                <td><strong style="color:#059669;">A1</strong></td>
+                <td class="name" onclick="showDetail('A1')" style="cursor:pointer;">渠道风险智能预警看板 (效期/窜货/合规)</td>
+                <td><strong>8.33</strong></td>
+                <td>5</td><td>5</td><td>5</td><td><strong>5.00</strong></td>
+                <td>3</td><td>3</td><td>2</td><td>4</td><td>3.00</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge r5">5</span></td>
+                <td><strong style="color:#F59E0B;">A8</strong></td>
+                <td class="name" onclick="showDetail('A8')" style="cursor:pointer;">学术会议纪要自动生成+KOL线索分级</td>
+                <td><strong>6.00</strong></td>
+                <td>4</td><td>4</td><td>3</td><td>3.67</td>
+                <td>3</td><td>3</td><td>1</td><td>3</td><td>2.50</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge r6">6</span></td>
+                <td><strong style="color:#F59E0B;">A2</strong></td>
+                <td class="name" onclick="showDetail('A2')" style="cursor:pointer;">AI智能备货与前置货柜推荐系统</td>
+                <td><strong>5.42</strong></td>
+                <td>4</td><td>5</td><td>5</td><td><strong>4.67</strong></td>
+                <td>4</td><td>4</td><td>2</td><td>3</td><td>3.25</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge r7">7</span></td>
+                <td><strong style="color:#F59E0B;">A7</strong></td>
+                <td class="name" onclick="showDetail('A7')" style="cursor:pointer;">经销商多维评级自动打分与扶持匹配</td>
+                <td><strong>4.18</strong></td>
+                <td>3</td><td>3</td><td>4</td><td>3.33</td>
+                <td>4</td><td>3</td><td>2</td><td>4</td><td>3.25</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge r8">8</span></td>
+                <td><strong style="color:#06b6d4;">A4</strong></td>
+                <td class="name" onclick="showDetail('A4')" style="cursor:pointer;">经销商资质智能识别与准入评估</td>
+                <td><strong>2.57</strong></td>
+                <td>2</td><td>2</td><td>3</td><td>2.33</td>
+                <td>3</td><td>3</td><td>2</td><td>3</td><td>2.75</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>💡 结论与建议</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:18px;">
+        <div style="background: linear-gradient(135deg, #ECFDF5, #D1FAE5); border-radius: 10px; padding: 18px; border:1px solid #6EE7B7;">
+            <h3 style="margin:0 0 8px; color: #064E3B;">🎯 MVP第一批：Quick Wins (3-6月)</h3>
+            <p style="font-size:0.9em; color:#065F46; line-height:1.8; margin:0;">
+                ✅ <strong>A6</strong> 智能对账助手+回款催缴 (分11.25)<br>
+                ✅ <strong>A5</strong> 经销商智能问答 (分11.11)<br>
+                ✅ <strong>A3</strong> 投标资料自动生成 (分8.93)<br>
+                ✅ <strong>A1</strong> 渠道风险预警看板 (分8.33)<br>
+                <span style="color:#064E3B;font-weight:600;">→ 4项组合构成 AD平台 MVP 最小可用产品</span>
+            </p>
+        </div>
+        <div style="background: linear-gradient(135deg, #FFF7ED, #FFEDD5); border-radius: 10px; padding: 18px; border:1px solid #FDBA74;">
+            <h3 style="margin:0 0 8px; color: #7C2D12;">🚀 MVP第二批：战略攻坚 (6-12月)</h3>
+            <p style="font-size:0.9em; color:#7C2D12; line-height:1.8; margin:0;">
+                🧠 <strong>A2</strong> AI备货+前置货柜推荐 (5.42分)<br>
+                🧠 <strong>A7</strong> 经销商多维评级系统 (4.18分)<br>
+                <span style="color:#7C2D12;font-weight:600;">→ 建立行业KnowHow护城河，赋能腰部经销商增长</span>
+            </p>
+        </div>
+        <div style="background: linear-gradient(135deg, #F8FAFC, #E2E8F0); border-radius: 10px; padding: 18px; border:1px solid #CBD5E1;">
+            <h3 style="margin:0 0 8px; color: #334155;">🌱 MVP第三批：长效基建 (12月+)</h3>
+            <p style="font-size:0.9em; color:#334155; line-height:1.8; margin:0;">
+                📚 <strong>A8</strong> 会议纪要+KOL线索 (6.00分)<br>
+                🆔 <strong>A4</strong> 资质智能识别准入 (2.57分)<br>
+                <span style="color:#334155;font-weight:600;">→ 非核心流程AI化，完善运营闭环</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<!-- 详情弹窗（复用机会地图的逻辑） -->
+<div style="display:none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; justify-content: center; align-items: center; padding: 30px;" id="modal" onclick="if(event.target.id==='modal')closeModal()">
+    <div style="background:white; border-radius:14px; max-width:720px; width:100%; max-height:88vh; overflow-y:auto; padding:30px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); position:relative;">
+        <button style="position:absolute; right:14px; top:12px; background:#F1F5F9; border:none; border-radius:50%; width:36px; height:36px; cursor:pointer; font-size:1.1em;" onclick="closeModal()">×</button>
+        <div id="modal-content"></div>
+    </div>
+</div>
+
+<script>
+const OPS = {
+    A1: { title:"A1 · 渠道风险智能预警看板 (效期/窜货/资质合规)", stage:"③ 库存效期与流向管理", pain:"效期报废损失2-5%；窜货发现滞后2-3月；资质过期偶发废标", tech:"机器学习异常检测+大模型告警文案+BI看板", data:"UDI追溯码/报表/ERP/合规库", 
+        val:["降低≥60% 效期报废", "提升3-5倍 窜货发现时效", "100% 资质到期提醒"] },
+    A2: { title:"A2 · AI智能备货与前置货柜推荐系统", stage:"② 订货铺货", pain:"需求漏单、经验备货偏差、断货积压双高", tech:"Prophet时序预测+安全库存算法+跨区调拨推荐", data:"近6-12月订单/全国仓库存/手术季节规律",
+        val:["降低60%+ 断货缺货率", "降低≥50% 滞销积压", "缩短70% 备货决策时间"] },
+    A3: { title:"A3 · 投标资料自动生成与资质合规校验", stage:"⑤ 投标/学术", pain:"废标率10-15%；资质过期直接废标；销售精力浪费", tech:"大模型RAG+PDF评分细则抽取+交叉校验Agent", data:"历史标书/资质PDF/评分细则库/医械合规红线库",
+        val:["废标率 15%→≤3%", "3天→1小时 标书制作", "中标率 10%→≥25%"] },
+    A4: { title:"A4 · 经销商资质智能识别与准入评估", stage:"① 招募准入", pain:"证照PS风险、区域重合冲突、合同版本混乱", tech:"OCR证照抽取+真伪核验+区域GIS冲突检测", data:"签约档案/证照数据集/覆盖医院GIS数据/合同库",
+        val:["缩短50% 准入审批周期", "≥90% 证照异常识别", "100% 合同版本一致"] },
+    A5: { title:"A5 · 经销商智能问答助手 (操作/政策/维保)", stage:"②+⑦ 订货/维保培训", pain:"新人3-6月上手；专员重复答疑精力耗尽", tech:"大模型RAG文档问答+企微/网页嵌入+答案溯源", data:"操作手册/政策白皮书/价格表/历史工单/维保文档",
+        val:["新人3-6月→2-4周 上手", "释放≥60% 专员精力", "≥90% 标准问题自助解决"] },
+    A6: { title:"A6 · 智能对账助手与回款催缴提醒机器人", stage:"④ 对账回款", pain:"账实不符率高；周期90-120天；销售记Excel坏账风险", tech:"差异自动比对+账龄风险分层+话术生成+自动提醒", data:"对账明细/消耗回单/历史应收账龄/合同条款/成功催缴案例",
+        val:["缩短20%+ 回款周期", "争议率 8-12%→≤3%", "释放≥50% 财务对账人力"] },
+    A7: { title:"A7 · 经销商多维评级自动打分与扶持匹配", stage:"⑥ 考核评级", pain:"跨系统出报表1-2周；主观定级腰部经销商不公", tech:"ETL自动取数+雷达图打分+分级规则引擎+ROI归因", data:"ERP销量/财务回款/CRM投诉/合规记录/培训出勤",
+        val:["1-2周→1天 出分周期", "降低主观偏差≤10%", "腰部经销商增速≥20%"] },
+    A8: { title:"A8 · 学术会议纪要自动生成+KOL跟进线索分级", stage:"⑤ 学术配套", pain:"纪要靠人写、跟进漏记严重、转化订单率低", tech:"ASR转写+待办抽取+KOL分级模型+线索自动分配", data:"历史纪要/KOL公开数据/CRM转化结果/企微会议存档",
+        val:["≥80% 纪要撰写节省", "降低≥50% KOL漏跟进", "≥20% 学术转化提升"] }
+};
+function showDetail(id) {
+    const d = OPS[id];
+    document.getElementById('modal-content').innerHTML = `
+        <h2 style="color: var(--primary); margin-top:0;">${d.title}</h2>
+        <div style="background:#EFF6FF; border-left:4px solid var(--secondary); border-radius:6px; padding:10px 16px; margin:12px 0;">
+            <strong style="color:#0369A1;">📍 所属阶段：</strong>${d.stage}
+        </div>
+        <h4 style="color:#991B1B; margin:18px 0 6px;">💢 解决核心痛点</h4>
+        <p style="margin:0; color:#334155;">${d.pain}</p>
+        <h4 style="color:#0F766E; margin:18px 0 6px;">🧠 AI技术实现方向</h4>
+        <p style="margin:0; color:#334155;">${d.tech}</p>
+        <h4 style="color:#1E40AF; margin:18px 0 6px;">🛡️ 数据来源 (可控环节)</h4>
+        <p style="margin:0; color:#334155;">${d.data}</p>
+        <h4 style="color:#92400E; margin:18px 0 6px;">📊 量化业务价值</h4>
+        <ul style="margin:0; padding-left:20px; color:#334155; line-height:1.9;">
+            ${d.val.map(v=>`<li><strong>${v}</strong></li>`).join('')}
+        </ul>
+    `;
+    document.getElementById('modal').style.display = 'flex';
+    document.body.style.overflow='hidden';
+}
+function closeModal(){ document.getElementById('modal').style.display='none'; document.body.style.overflow=''; }
+document.addEventListener('keydown', e => e.key==='Escape' && closeModal());
+</script>
+</body>
+</html>

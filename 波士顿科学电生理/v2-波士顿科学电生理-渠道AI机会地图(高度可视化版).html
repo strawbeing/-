@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波士顿科学电生理 - 渠道AI机会地图 (V2 可视化版)</title>
+<style>
+    :root {
+        --primary: #0F52BA;
+        --secondary: #00A3E0;
+        --accent: #FF7900;
+        --bg: #F8F9FA;
+        --card: #FFFFFF;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border: #E2E8F0;
+        --pri-high: #DC2626;
+        --pri-high-bg: #FEF2F2;
+        --pri-mid: #F59E0B;
+        --pri-mid-bg: #FFFBEB;
+        --pri-low: #10B981;
+        --pri-low-bg: #ECFDF5;
+        --automation: #2563EB;
+        --ai-native: #7C3AED;
+    }
+    body {
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 25px;
+        line-height: 1.6;
+    }
+    .container { width: 92%; max-width: 1400px; margin: 0 auto; }
+    .header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 30px 40px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .header h1 { margin: 0; font-size: 2em; }
+    .header p { margin: 6px 0 0 0; opacity: 0.92; font-size: 0.92em; }
+    .legend {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 18px 25px;
+        margin-bottom: 25px;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+    }
+    .legend-title { font-weight: bold; color: var(--primary); }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.86em; }
+    .legend-dot { width: 18px; height: 18px; border-radius: 4px; border: 2px solid; }
+    .legend-tag {
+        padding: 3px 10px;
+        border-radius: 5px;
+        font-size: 0.78em;
+        font-weight: bold;
+    }
+
+    /* 机会地图主体 */
+    .opportunity-map {
+        background: var(--card);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    .map-header-row {
+        display: grid;
+        grid-template-columns: 160px repeat(7, 1fr);
+        background: linear-gradient(180deg, var(--primary), #083a8a);
+        color: white;
+        font-weight: bold;
+    }
+    .map-header {
+        padding: 14px 10px;
+        text-align: center;
+        font-size: 0.88em;
+        border-right: 1px solid rgba(255,255,255,0.2);
+    }
+    .map-header.title { background: #1e3a8a; }
+    .map-body-row {
+        display: grid;
+        grid-template-columns: 160px repeat(7, 1fr);
+        min-height: 180px;
+    }
+    .map-row-label {
+        padding: 20px 12px;
+        background: #F1F5F9;
+        border-right: 2px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 0.88em;
+        writing-mode: horizontal-tb;
+        line-height: 1.5;
+    }
+    .map-row-label.bottom-stage { background: #F8FAFC; color: var(--text-light); font-weight: 500; font-size: 0.78em; border-bottom: none;}
+    .map-cell {
+        padding: 12px 8px;
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        position: relative;
+    }
+    .map-cell:last-child { border-right: none; }
+
+    .op-card {
+        border-radius: 10px;
+        padding: 12px 12px 14px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        margin-bottom: 10px;
+        position: relative;
+        border: 1px solid;
+    }
+    .op-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 14px rgba(0,0,0,0.12);
+    }
+    .op-card.high {
+        background: var(--pri-high-bg);
+        border-color: #FCA5A5;
+    }
+    .op-card.mid {
+        background: var(--pri-mid-bg);
+        border-color: #FDE68A;
+    }
+    .op-card.low {
+        background: var(--pri-low-bg);
+        border-color: #6EE7B7;
+    }
+    .op-id {
+        font-size: 0.72em;
+        font-weight: bold;
+        padding: 2px 8px;
+        border-radius: 10px;
+        display: inline-block;
+        margin-bottom: 6px;
+        color: white;
+    }
+    .high .op-id { background: var(--pri-high); }
+    .mid .op-id { background: var(--pri-mid); }
+    .low .op-id { background: var(--pri-low); }
+
+    .op-name {
+        font-weight: bold;
+        font-size: 0.86em;
+        line-height: 1.35;
+        margin-bottom: 6px;
+        color: #0f172a;
+    }
+    .op-type {
+        font-size: 0.7em;
+        padding: 2px 6px;
+        border-radius: 3px;
+        display: inline-block;
+        font-weight: 600;
+    }
+    .type-automation { background: #DBEAFE; color: #1E40AF; }
+    .type-native { background: #EDE9FE; color: #5B21B6; }
+
+    .pain-summary {
+        font-size: 0.76em;
+        color: #44403c;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed rgba(0,0,0,0.1);
+    }
+    .pain-summary::before { content: "💢 解决痛点："; font-weight: 600; color: #7F1D1D;}
+
+    .pain-stage {
+        background: #FEF9C3;
+        border-left: 3px solid #F59E0B;
+        padding: 6px 10px;
+        border-radius: 0 6px 6px 0;
+        font-size: 0.72em;
+        margin: 0 -8px 10px;
+        color: #78350F;
+    }
+    .pain-stage::before { content: "🔴 流程节点现存痛点： "; font-weight: bold; }
+
+    /* 优先级矩阵 */
+    .matrix-wrap {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 30px;
+        border: 1px solid var(--border);
+        margin-bottom: 30px;
+    }
+    .matrix-wrap h2 { color: var(--primary); margin-top: 0; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+    .matrix-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 16px;
+        position: relative;
+        min-height: 450px;
+    }
+    .matrix-quadrant {
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+    }
+    .quad-title {
+        display: flex; align-items: center; justify-content: space-between;
+        font-weight: bold; font-size: 1em; margin-bottom: 12px; padding-bottom: 8px;
+        border-bottom: 2px dashed var(--border);
+    }
+    .q1 { grid-column: 1; grid-row: 1; background: #FEF2F2; border-color: #FCA5A5;}
+    .q2 { grid-column: 2; grid-row: 1; background: #FFF7ED; border-color: #FDBA74;}
+    .q3 { grid-column: 1; grid-row: 2; background: #ECFDF5; border-color: #6EE7B7;}
+    .q4 { grid-column: 2; grid-row: 2; background: #F1F5F9; border-color: #CBD5E1;}
+    .matrix-label {
+        position: absolute; font-size: 0.8em; color: var(--primary); font-weight: 600;
+    }
+    .label-value-top { top: -10px; left: 50%; transform: translateX(-50%);}
+    .label-cost-right { right: -12px; top: 50%; transform: translateY(-50%) rotate(90deg);}
+
+    .op-item {
+        background: white;
+        border-radius: 8px;
+        padding: 9px 11px;
+        margin-bottom: 8px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        border-left: 4px solid;
+        cursor: pointer;
+        transition: 0.2s;
+        font-size: 0.82em;
+    }
+    .op-item:hover { transform: translateX(3px); box-shadow: 0 3px 8px rgba(0,0,0,0.08);}
+    .op-item.high { border-left-color: var(--pri-high); }
+    .op-item.mid { border-left-color: var(--pri-mid); }
+    .op-item.low { border-left-color: var(--pri-low); }
+    .op-item .id-t {
+        font-weight: bold; font-size: 0.85em;
+        padding: 1px 6px; border-radius: 4px; color: white; margin-right: 4px;
+    }
+    .op-item.high .id-t { background: var(--pri-high); }
+    .op-item.mid .id-t { background: var(--pri-mid); }
+    .op-item.low .id-t { background: var(--pri-low); }
+
+    /* Modal */
+    .modal-mask {
+        display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+        z-index: 9999; justify-content: center; align-items: center; padding: 30px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal {
+        background: white; border-radius: 14px; max-width: 720px; width: 100%;
+        max-height: 88vh; overflow-y: auto; padding: 30px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3); position: relative;
+    }
+    .modal-close {
+        position: absolute; right: 14px; top: 12px;
+        background: #F1F5F9; border: none; border-radius: 50%;
+        width: 36px; height: 36px; cursor: pointer;
+        font-size: 1.1em; color: var(--text);
+    }
+    .modal-close:hover { background: #E2E8F0; }
+    .modal h2 { color: var(--primary); margin-top: 0; }
+    .modal-tag-row { display: flex; gap: 10px; margin: 12px 0 20px; flex-wrap: wrap;}
+    .info-block {
+        background: #F8FAFC;
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        border-left: 4px solid var(--secondary);
+    }
+    .info-block h4 { margin: 0 0 8px 0; color: var(--primary); font-size: 0.95em; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+    .kpi-box {
+        background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+        border-radius: 7px;
+        padding: 10px 12px;
+        text-align: center;
+    }
+    .kpi-box .val { font-size: 1.2em; font-weight: bold; color: #1E40AF; }
+    .kpi-box .lbl { font-size: 0.72em; color: #1e40af; margin-top: 2px; }
+    .data-feasibility { background: #ECFDF5; border-left-color: #10B981;}
+    .data-feasibility li { margin-bottom: 4px; font-size: 0.9em; }
+
+    @media (max-width: 900px) {
+        .container { width: 98%; padding: 0;}
+        .map-header-row, .map-body-row { grid-template-columns: 110px repeat(7, minmax(150px, 1fr));}
+        .opportunity-map { overflow-x: auto; min-width: 1100px;}
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>渠道AI机会地图 · 经销商全生命周期全景</h1>
+    <p>📌 分析主体：波士顿科学中国区 · 电生理事业部 · 销售运营部</p>
+    <p style="margin-top:5px;">🎯 交付目标：AD平台 (Dealer Intelligence Platform) 功能规划蓝图</p>
+    <p style="margin-top:5px; font-size:0.88em;">🔒 所有AI场景仅部署在 原厂 ↔ 经销商 两端可控环节；不依赖任何医院系统改造</p>
+</div>
+
+<div class="legend">
+    <span class="legend-title">图例说明：</span>
+    <span class="legend-item"><span class="legend-tag" style="background:var(--pri-high);color:white;">🔴 高优先级</span> 高收益低成本，3-6个月Quick Win</span>
+    <span class="legend-item"><span class="legend-tag" style="background:var(--pri-mid);color:white;">🟠 中优先级</span> 高收益需投入，6-12个月战略落地</span>
+    <span class="legend-item"><span class="legend-tag" style="background:var(--pri-low);color:white;">🟢 低优先级</span> 长效基建，12个月+逐步完善</span>
+    <span class="legend-item"><span class="legend-tag type-automation">自动化改造</span> 传统流程AI提效</span>
+    <span class="legend-item"><span class="legend-tag type-native">AI原生重构</span> 全新AI原生工作流</span>
+</div>
+
+<!-- ============ 机会地图主体 ============ -->
+<div class="opportunity-map">
+    <div class="map-header-row">
+        <div class="map-header title">📊 链路 / 机会</div>
+        <div class="map-header">① 招募准入</div>
+        <div class="map-header">② 订货铺货</div>
+        <div class="map-header">③ 库存/效期/流向</div>
+        <div class="map-header">④ 对账回款</div>
+        <div class="map-header">⑤ 投标/学术</div>
+        <div class="map-header">⑥ 考核评级</div>
+        <div class="map-header">⑦ 维保培训</div>
+    </div>
+
+    <!-- 痛点行 -->
+    <div class="map-body-row" style="min-height: 90px; background: linear-gradient(180deg, #FEF9C3, #FEF3C7);">
+        <div class="map-row-label bottom-stage" style="background: #FEF3C7; color: #78350F; font-weight: 600;">
+            ❗ 现存业务痛点
+        </div>
+        <div class="map-cell"><div class="pain-stage">证照PS风险难识别<br>合同版本混乱</div></div>
+        <div class="map-cell"><div class="pain-stage">需求漏记、经验备货偏差大<br>订单审核3-5天响应</div></div>
+        <div class="map-cell"><div class="pain-stage">效期报废损失2-5%<br>报表真实性差、窜货取证滞后2-3月</div></div>
+        <div class="map-cell"><div class="pain-stage">对账争议率8-12%<br>回款周期90-120天</div></div>
+        <div class="map-cell"><div class="pain-stage">废标率10-15%<br>KOL跟进漏记严重</div></div>
+        <div class="map-cell"><div class="pain-stage">跨系统取数1-2周<br>主观定级不公</div></div>
+        <div class="map-cell"><div class="pain-stage">新人3-6月上手<br>派单不准、闭环慢</div></div>
+    </div>
+
+    <!-- AI机会行 -->
+    <div class="map-body-row">
+        <div class="map-row-label">🤖 AI 赋能机会</div>
+
+        <div class="map-cell">
+            <div class="op-card mid" onclick="showDetail('A4')">
+                <div><span class="op-id">A4</span></div>
+                <div class="op-name">经销商资质智能识别与准入评估</div>
+                <span class="op-type type-automation">自动化改造</span>
+                <div class="pain-summary">证照OCR+区域重合度校验+合同版本管理</div>
+            </div>
+        </div>
+
+        <div class="map-cell">
+            <div class="op-card high" onclick="showDetail('A2')">
+                <div><span class="op-id">A2</span></div>
+                <div class="op-name">AI智能备货与前置货柜推荐系统</div>
+                <span class="op-type type-native">AI原生重构</span>
+                <div class="pain-summary">月度备货建议+安全库存+滞销预警，降低效期损失60%+</div>
+            </div>
+            <div class="op-card mid" onclick="showDetail('A5')">
+                <div><span class="op-id">A5</span></div>
+                <div class="op-name">经销商订货智能问答助手</div>
+                <span class="op-type type-automation">自动化改造</span>
+                <div class="pain-summary">政策/价格/授信/物流7x24h问答，新人2周上手</div>
+            </div>
+        </div>
+
+        <div class="map-cell">
+            <div class="op-card high" onclick="showDetail('A1')">
+                <div><span class="op-id">A1</span></div>
+                <div class="op-name">渠道风险智能预警看板 (效期/窜货/合规)</div>
+                <span class="op-type type-native">AI原生重构</span>
+                <div class="pain-summary">三大风险AI扫描+主动推送，降低利润流失≥60%</div>
+            </div>
+        </div>
+
+        <div class="map-cell">
+            <div class="op-card high" onclick="showDetail('A6')">
+                <div><span class="op-id">A6</span></div>
+                <div class="op-name">智能对账助手与回款催缴提醒机器人</div>
+                <span class="op-type type-automation">自动化改造</span>
+                <div class="pain-summary">对账差异自动识别+自动生成催缴话术，缩短回款周期20%</div>
+            </div>
+        </div>
+
+        <div class="map-cell">
+            <div class="op-card high" onclick="showDetail('A3')">
+                <div><span class="op-id">A3</span></div>
+                <div class="op-name">投标资料自动生成与资质合规校验</div>
+                <span class="op-type type-native">AI原生重构</span>
+                <div class="pain-summary">一键出稿+评分细则匹配，废标率15%→≤3%</div>
+            </div>
+            <div class="op-card low" onclick="showDetail('A8')">
+                <div><span class="op-id">A8</span></div>
+                <div class="op-name">学术会议纪要自动生成与KOL跟进线索分级</div>
+                <span class="op-type type-automation">自动化改造</span>
+                <div class="pain-summary">会议转写+待办提取+销售线索智能分级</div>
+            </div>
+        </div>
+
+        <div class="map-cell">
+            <div class="op-card mid" onclick="showDetail('A7')">
+                <div><span class="op-id">A7</span></div>
+                <div class="op-name">经销商多维评级自动打分与扶持匹配</div>
+                <span class="op-type type-native">AI原生重构</span>
+                <div class="pain-summary">5维度自动打分雷达图+差异化扶持资源推荐</div>
+            </div>
+        </div>
+
+        <div class="map-cell">
+            <div class="op-card high" onclick="showDetail('A5')" style="background:#EFF6FF;border-color:#93C5FD;">
+                <div><span class="op-id" style="background:#2563EB;">A5+</span></div>
+                <div class="op-name">智能客服：操作手册/维保政策7x24h问答</div>
+                <span class="op-type type-automation">自动化改造</span>
+                <div class="pain-summary">新人+库管自助问答，释放临床支持专员精力</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AD平台模块行 -->
+    <div class="map-body-row" style="min-height: 80px; background: linear-gradient(180deg, #ECFDF5, #D1FAE5);">
+        <div class="map-row-label bottom-stage" style="background: #D1FAE5; color: #064E3B; font-weight: 600;">
+            🏢 对应AD平台模块
+        </div>
+        <div class="map-cell" style="font-size:0.8em; color:#065F46;"><strong>评级系统</strong><br>资质库</div>
+        <div class="map-cell" style="font-size:0.8em; color:#065F46;"><strong>AI备货预警模块</strong><br>+数据报表</div>
+        <div class="map-cell" style="font-size:0.8em; color:#065F46;"><strong>渠道风险看板</strong><br>核心旗舰模块</div>
+        <div class="map-cell" style="font-size:0.8em; color:#065F46;"><strong>数据报表</strong><br>+回款提醒</div>
+        <div class="map-cell" style="font-size:0.8em; color:#065F46;"><strong>投标辅助工具</strong><br>+智能客服</div>
+        <div class="map-cell" style="font-size:0.8em; color:#065F46;"><strong>经销商评级系统</strong><br>+数据报表</div>
+        <div class="map-cell" style="font-size:0.8em; color:#065F46;"><strong>智能客服</strong><br>+报修工单AI路由</div>
+    </div>
+</div>
+
+<!-- ============ 优先级矩阵 ============ -->
+<div class="matrix-wrap">
+    <h2>🧭 AI机会 · 收益-成本 优先级矩阵</h2>
+    <div style="font-size: 0.88em; color: var(--text-light); margin-bottom: 16px;">
+        横轴：AI技术实现成本/复杂度 &nbsp;&nbsp; 纵轴：商业价值收益 &nbsp;&nbsp;
+        <span style="color: var(--pri-high); font-weight: bold;">🔴 Q1 即刻攻坚</span> 与
+        <span style="color: var(--pri-mid); font-weight: bold;">🟠 Q2 战略投入</span> 构成AD平台核心MVP
+    </div>
+    <div class="matrix-grid" style="margin-top: 30px;">
+        <span class="matrix-label label-value-top">↑ 商业价值收益</span>
+        <span class="matrix-label label-cost-right">→ AI技术复杂度 & 成本</span>
+
+        <div class="matrix-quadrant q1">
+            <div class="quad-title"><span style="color: var(--pri-high);">🔥 Quick Wins · 高收益·低成本</span><span>高优先落地</span></div>
+            <div class="op-item high" onclick="showDetail('A1')"><span class="id-t">A1</span>渠道风险智能预警看板 (效期/窜货/合规)</div>
+            <div class="op-item high" onclick="showDetail('A3')"><span class="id-t">A3</span>投标资料自动生成+资质合规校验</div>
+            <div class="op-item high" onclick="showDetail('A5')"><span class="id-t">A5</span>经销商智能问答助手 (政策/操作手册/维保)</div>
+            <div class="op-item high" onclick="showDetail('A6')"><span class="id-t">A6</span>智能对账助手+回款催缴提醒机器人</div>
+        </div>
+
+        <div class="matrix-quadrant q2">
+            <div class="quad-title"><span style="color: var(--pri-mid);">💎 Big Bets · 高收益·高成本</span><span>战略攻坚</span></div>
+            <div class="op-item mid" onclick="showDetail('A2')"><span class="id-t">A2</span>AI智能备货与前置货柜推荐系统</div>
+            <div class="op-item mid" onclick="showDetail('A7')"><span class="id-t">A7</span>经销商多维评级自动打分与扶持匹配</div>
+        </div>
+
+        <div class="matrix-quadrant q3">
+            <div class="quad-title"><span style="color: var(--pri-low);">🌱 Foundation · 低收益·低成本</span><span>长效基建</span></div>
+            <div class="op-item low" onclick="showDetail('A8')"><span class="id-t">A8</span>学术会议纪要自动生成+KOL线索分级</div>
+            <div class="op-item low" onclick="showDetail('A4')"><span class="id-t">A4</span>经销商资质智能识别与准入评估</div>
+        </div>
+
+        <div class="matrix-quadrant q4">
+            <div class="quad-title"><span style="color: #64748b;">⏸ Fill-ins · 低收益·高成本</span><span>暂缓/按需</span></div>
+            <div style="padding: 15px; font-size:0.82em; color: var(--text-light); line-height:1.7;">
+                ⚠️ 暂缓场景（需要医院系统深度配合、且我方不可控）：<br>
+                ❌ 医院HIS/SPD集成对接<br>
+                ❌ 手术室实时影像AI辅助<br>
+                ❌ 患者端院外随访<br>
+                <br>
+                <strong style="color: var(--primary);">💡 原则：所有能力聚焦 原厂-经销商 可控两端，绝不依赖医院改造</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ 可/不可控区分 ============ -->
+<div style="background: white; border-radius: 12px; border: 1px solid var(--border); padding: 25px; margin-bottom: 25px;">
+    <h2 style="color: var(--primary); margin-top: 0;">🛡️ 可控 / 不可控 业务环节明确划分</h2>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+        <div style="background: linear-gradient(135deg, #ECFDF5, #D1FAE5); border-radius: 10px; padding: 20px;">
+            <h3 style="margin: 0 0 10px; color: #064E3B;">✅ 可控环节 · 所有AI均基于此部署</h3>
+            <ul style="margin:0; padding-left:20px; color:#065F46; line-height:1.9; font-size:0.9em;">
+                <li>原厂 ERP 订单系统</li>
+                <li>原厂 CRM / DMS 经销商管理系统</li>
+                <li>原厂 财务应收应付系统</li>
+                <li>原厂 UDI 追溯码数据中台</li>
+                <li>经销商自报库存/需求/销量数据</li>
+                <li>原厂知识库 · 标书/资质/政策/操作手册</li>
+                <li>原厂售后工单系统</li>
+            </ul>
+        </div>
+        <div style="background: linear-gradient(135deg, #FEF2F2, #FECACA); border-radius: 10px; padding: 20px;">
+            <h3 style="margin: 0 0 10px; color: #7F1D1D;">❌ 不可控环节 · 方案中不涉及深度集成</h3>
+            <ul style="margin:0; padding-left:20px; color:#7F1D1D; line-height:1.9; font-size:0.9em;">
+                <li>医院内网 HIS / EMR 电子病历系统</li>
+                <li>医院 SPD 院内耗材管理系统</li>
+                <li>医院手术室三维标测影像系统</li>
+                <li>患者端个人手机APP / 穿戴设备</li>
+                <li>纸质病历 / 手写处方 / 院内文档</li>
+                <li>（有需求则通过经销商自报+人工交互方式解决）</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ============= Modal 详情弹窗 ============= -->
+<div class="modal-mask" id="modal" onclick="if(event.target.id==='modal') closeModal()">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <div id="modal-content"></div>
+    </div>
+</div>
+
+<script>
+const OPS = {
+    A1: {
+        title: "A1 · 渠道风险智能预警看板",
+        priority: "高",
+        priorityColor: "#DC2626",
+        type: "AI原生重构工作流",
+        stage: "③ 耗材库存效期与流向管理",
+        pain: "效期管理纯人工Excel查、临期发现太晚；窜货取证难滞后2-3月；库存报表真实性差；行业效期报废损失2-5%",
+        tech: "机器学习异常检测模型 + 大模型告警文案自动生成 + 前端BI看板可视化",
+        data: "原厂UDI追溯码全量库、经销商月度报表历史数据、原厂ERP出库数据、渠道合规部窜货历史案件库、资质证照到期数据库",
+        value: ["降低≥60%", "效期报废", "提升3-5倍", "窜货发现时效", "100%覆盖", "资质到期提醒"],
+        module: "AD平台 · 渠道风险看板（旗舰模块）"
+    },
+    A2: {
+        title: "A2 · AI智能备货与前置货柜推荐系统",
+        priority: "中",
+        priorityColor: "#F59E0B",
+        type: "AI原生重构工作流",
+        stage: "② 需求提报与订货铺货",
+        pain: "需求收集渠道分散漏单严重；需求预测纯靠人工偏差大；旺季畅销导管断货率高；冷门品积压过期",
+        tech: "LSTM/Prophet 时序预测模型 + 手术淡旺季特征工程 + 安全库存优化算法 + 滞销品跨区调拨推荐",
+        data: "经销商近6-12个月历史订单明细、原厂全国仓库存数据、PFA手术量公开季节规律数据、经销商上报手术排期（可选）",
+        value: ["降低60%+", "断货缺货率", "降低≥50%", "滞销品积压", "缩短70%", "备货决策时间"],
+        module: "AD平台 · AI库存预警模块（新增强制要求）"
+    },
+    A3: {
+        title: "A3 · 投标资料自动生成与资质合规校验",
+        priority: "高",
+        priorityColor: "#DC2626",
+        type: "AI原生重构工作流",
+        stage: "⑤ 投标支持与学术配套",
+        pain: "标书制作全靠人工、废标率10-15%；资质文件有效期提醒不及时导致废标；大量销售精力浪费在非核心资料整理",
+        tech: "大模型 RAG 检索增强生成 + PDF解析评分细则抽取 + 多文件交叉校验Agent + 废标风险评分",
+        data: "原厂历史中标标书案例库、原厂全套资质证照PDF库、近2年招投标评分细则历史数据、医械广告合规红线条款库",
+        value: ["废标率15%→≤3%", "废标率降低", "3天→1小时出稿", "标书制作效率", "中标率10%→25%", "预期中标提升"],
+        module: "AD平台 · 投标辅助工具模块"
+    },
+    A4: {
+        title: "A4 · 经销商资质智能识别与准入评估",
+        priority: "低",
+        priorityColor: "#10B981",
+        type: "传统流程自动化改造",
+        stage: "① 经销商招募准入",
+        pain: "资质文件真实性核查纯人工，证照PS风险难识别；区域经销商重合度缺乏数据支持；合同条款模板版本混乱",
+        tech: "OCR证照识别+要素抽取 + 证照真伪AI核验 + 区域覆盖热力图冲突检测 + 智能合同条款比对",
+        data: "历史签约经销商档案库、经营许可证+营业执照OCR标注数据集、现有经销商覆盖医院GIS数据、合同版本历史库",
+        value: ["缩短50%", "准入审批周期", "≥90%", "证照异常自动识别率", "100%", "合同版本一致性"],
+        module: "AD平台 · 经销商评级系统（准入子模块）"
+    },
+    A5: {
+        title: "A5 · 经销商智能问答助手 (操作/政策/维保)",
+        priority: "高",
+        priorityColor: "#DC2626",
+        type: "传统流程自动化改造",
+        stage: "② 订货 + ⑦ 维保培训",
+        pain: "新人上手周期3-6个月，操作手册几百页难记；临床支持专员重复答疑精力耗尽；政策/价格/授信问题反复咨询销售",
+        tech: "大模型 RAG 文档问答 + 企微/网页端多端嵌入 + 对话流多轮澄清 + 答案溯源引用原文",
+        data: "波科全套操作手册PDF、经销商分级政策白皮书、渠道价格表(脱敏)、历史客服工单问答库、维保政策文档库",
+        value: ["新人3-6月→2-4周", "上手周期缩短", "释放≥60%", "支持专员重复答疑精力", "≥90%", "标准问题自助解决率"],
+        module: "AD平台 · 智能客服知识问答模块"
+    },
+    A6: {
+        title: "A6 · 智能对账助手与回款催缴提醒机器人",
+        priority: "高",
+        priorityColor: "#DC2626",
+        type: "传统流程自动化改造",
+        stage: "④ 对账回款与财务结算",
+        pain: "术中拆包与系统录入时间差，账实不符率高；对账条目逐条核对极耗人力；回款进度靠销售Excel记、坏账风险高；周期90-120天",
+        tech: "大模型结构化差异自动比对 + 账龄风险分层模型 + 催缴话术个性化生成 + 销售企微/邮件自动提醒",
+        data: "原厂月度对账明细表、经销商医院消耗确认回单、历史应收账龄数据、合同条款回款账期库、历史催缴成功案例",
+        value: ["缩短20%+", "整体回款周期", "争议率8-12%→≤3%", "对账争议率", "释放≥50%", "财务对账人力"],
+        module: "AD平台 · 经销商数据报表（应收账龄看板）"
+    },
+    A7: {
+        title: "A7 · 经销商多维评级自动打分与扶持匹配",
+        priority: "中",
+        priorityColor: "#F59E0B",
+        type: "AI原生重构工作流",
+        stage: "⑥ 经销商考核评级与扶持",
+        pain: "考核数据跨多个系统，人工出报表1-2周错过窗口；主观印象权重高、腰部经销商感觉不公；扶持资源落地无反馈",
+        tech: "数据中台自动取数ETL + 5维度加权雷达图自动生成 + 分级规则引擎匹配扶持资源 + 扶持效果ROI归因模型",
+        data: "ERP销量增速、财务回款按时率、CRM客诉数据、合规违规记录、培训出勤率、历史定级与扶持结果关联数据",
+        value: ["1-2周→1天", "考核报表出分周期", "≤10%", "主观打分偏差降低", "≥20%", "腰部经销商增速提升"],
+        module: "AD平台 · 经销商评级系统模块"
+    },
+    A8: {
+        title: "A8 · 学术会议纪要自动生成与KOL线索分级",
+        priority: "低",
+        priorityColor: "#10B981",
+        type: "传统流程自动化改造",
+        stage: "⑤ 投标支持与学术配套",
+        pain: "会议纪要与跟进动作全靠销售人工记录；会后KOL跟进事项分散、漏跟进严重；KOL培育低效转化订单率低",
+        tech: "ASR语音会议转写 + 大模型待办事项抽取 + KOL影响力分级模型 + 销售线索自动分配",
+        data: "历史学术会议纪要文本、KOL医院职称/手术量公开数据、CRM跟进结果转化数据、企微会话存档会议记录（合规）",
+        value: ["≥80%", "纪要撰写时间节省", "降低≥50%", "KOL跟进遗漏率", "≥20%", "学术转化订单率提升"],
+        module: "AD平台 · 市场学术辅助子模块（可选）"
+    }
+};
+
+function showDetail(id) {
+    const d = OPS[id];
+    if (!d) return;
+    const kpiBoxes = d.value.map(v => {
+        const parts = v.split('"');
+        if (parts.length === 5) {
+            return `<div class="kpi-box"><div class="val">${parts[1]}</div><div class="lbl">${parts[3]}</div></div>`;
+        }
+        return `<div class="kpi-box"><div class="val" style="font-size:0.95em;">${v}</div></div>`;
+    }).join('');
+    const html = `
+        <h2 style="color: ${d.priorityColor};">${d.title}</h2>
+        <div class="modal-tag-row">
+            <span class="legend-tag" style="background:${d.priorityColor};color:white;">优先级：${d.priority}</span>
+            <span class="legend-tag ${d.type.includes('重构')?'type-native':'type-automation'}">${d.type}</span>
+            <span class="legend-tag" style="background:#F1F5F9;color:#0F172A;">流程节点：${d.stage}</span>
+            <span class="legend-tag" style="background:#DBEAFE;color:#1E40AF;">${d.module}</span>
+        </div>
+
+        <div class="info-block">
+            <h4>💢 解决的核心业务痛点</h4>
+            <div style="font-size:0.92em; color: #334155;">${d.pain}</div>
+        </div>
+
+        <div class="info-block">
+            <h4>🧠 AI技术实现方向</h4>
+            <div style="font-size:0.92em; color: #334155;">${d.tech}</div>
+        </div>
+
+        <div class="info-block data-feasibility">
+            <h4>🛡️ 数据来源可行性（均为可控环节，不依赖医院改造）</h4>
+            <ul style="margin:0; padding-left:20px;">${d.data.split('、').map(t=>`<li>${t}</li>`).join('')}</ul>
+        </div>
+
+        <div class="info-block" style="border-left-color: var(--accent); background: #FFF7ED;">
+            <h4>📊 量化预期业务价值</h4>
+            <div class="kpi-grid">${kpiBoxes}</div>
+        </div>
+    `;
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => e.key==='Escape' && closeModal());
+</script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>波士顿科学电生理 · Top4 高优AI场景产品画布 (Canvas 10要素)</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#F8FAFC; color:#0F172A; padding:30px; }
+  .wrap { max-width:1440px; margin:0 auto; }
+  .header { background:linear-gradient(135deg,#0F52BA 0%,#00A3E0 100%); color:#fff; border-radius:18px; padding:32px 40px; margin-bottom:28px; }
+  .header h1 { font-size:30px; font-weight:700; margin-bottom:8px; }
+  .header p { opacity:.9; font-size:15px; line-height:1.7; }
+  .logic-strip { background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:20px 28px; margin-bottom:28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+  .logic-item { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; }
+  .logic-num { width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:700; }
+  .n1 { background:#EF4444; } .n2{ background:#F59E0B;} .n3{background:#10B981;} .n4{background:#0F52BA;}
+  .logic-arrow { color:#94A3B8; font-size:22px; font-weight:700; }
+  .tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .tab { padding:10px 18px; border-radius:10px; background:#fff; border:1px solid #E2E8F0; cursor:pointer; font-weight:600; font-size:14px; }
+  .tab.active { background:linear-gradient(135deg,#0F52BA,#00A3E0); color:#fff; border:none; }
+  .canvas { background:#fff; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; }
+  .scene-head { background:linear-gradient(135deg,#0F52BA,#00A3E0); color:#fff; padding:22px 32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+  .scene-head h2 { font-size:22px; }
+  .scene-badges { display:flex; gap:8px; flex-wrap:wrap; }
+  .badge { background:rgba(255,255,255,.22); backdrop-filter:blur(6px); padding:5px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(4,auto); gap:1px; background:#E2E8F0; }
+  .cell { background:#fff; padding:18px 20px; min-height:120px; }
+  .cell h4 { font-size:12px; color:#0F52BA; text-transform:uppercase; letter-spacing:.5px; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+  .cell h4 .ico { font-size:14px; }
+  .cell p, .cell li { font-size:13px; line-height:1.7; color:#334155; }
+  .cell ul { padding-left:18px; }
+  .cell.large { grid-column: span 2; }
+  .cell.full { grid-column: 1 / -1; background:linear-gradient(135deg,#EFF6FF,#ECFDF5); }
+  .chain { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px; }
+  .chain-box { background:#fff; border:1px solid #CBD5E1; border-radius:10px; padding:12px 14px; position:relative; }
+  .chain-box h5 { font-size:11px; margin-bottom:6px; color:#475569; text-transform:uppercase; letter-spacing:.5px; }
+  .chain-box.c1 { border-left:4px solid #EF4444; }
+  .chain-box.c2 { border-left:4px solid #F59E0B; }
+  .chain-box.c3 { border-left:4px solid #10B981; }
+  .chain-box.c4 { border-left:4px solid #0F52BA; }
+  .chain-box p { font-size:12.5px; color:#0F172A; font-weight:600; line-height:1.6; }
+  .hidden { display:none !important; }
+  .metric-box { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
+  .metric { flex:1; min-width:120px; background:#F1F5F9; border-radius:10px; padding:10px 12px; }
+  .metric .label { font-size:11px; color:#64748B; margin-bottom:4px; }
+  .metric .base { font-size:13px; color:#64748B; text-decoration:line-through; }
+  .metric .target { font-size:16px; font-weight:700; color:#0F52BA; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>🧭 波士顿科学电生理 · 经销商AD平台 · Top4 高优AI场景产品画布</h1>
+  </div>
+
+  <div class="logic-strip">
+    <div class="logic-item"><span class="logic-num n1">1</span> 痛点 · Problem：识别经销商/销售/财务真实高频高损失痛点</div>
+    <div class="logic-arrow">→</div>
+    <div class="logic-item"><span class="logic-num n2">2</span> 功能 · Solution：AD平台AI模块 + 确定性计算 + 大模型RAG</div>
+    <div class="logic-arrow">→</div>
+    <div class="logic-item"><span class="logic-num n3">3</span> 影响 · Impact：效率↑/风险↓/中标率↑/回款↑ 业务指标可观测</div>
+    <div class="logic-arrow">→</div>
+    <div class="logic-item"><span class="logic-num n4">4</span> 北极星 · Northstar：经销商单月平均贡献销售额 86.3万→116.5万/月</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(0)">A1 · 渠道风险三剑客看板</div>
+    <div class="tab" onclick="switchTab(1)">A3 · 投标资料智能生成</div>
+    <div class="tab" onclick="switchTab(2)">A5 · 经销商智能问答助手</div>
+    <div class="tab" onclick="switchTab(3)">A6 · 智能对账回款助手</div>
+  </div>
+
+  <!-- A1 场景 -->
+  <div class="canvas" id="c0">
+    <div class="scene-head">
+      <div>
+        <h2>A1 · 渠道风险三剑客看板（效期 / 窜货 / 资质）</h2>
+        <div style="margin-top:6px; opacity:.95; font-size:14px;">优先级评估 8.33 分 · Big Bet · Quick Win 双属性 · 止血级功能</div>
+      </div>
+      <div class="scene-badges">
+        <span class="badge">🔥 优先级 #4</span>
+        <span class="badge">💸 年度贡献 +7.8%</span>
+        <span class="badge">🎯 北极星直接传导</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="cell">
+        <h4><span class="ico">😨</span>① 核心用户痛点</h4>
+        <ul>
+          <li>高值耗材效期报废：每商年损失 8-20万 (销售额 2-5%)</li>
+          <li>窜货难发现：事后2-3月才察觉，价盘破坏</li>
+          <li>资质过期废标：某证过期无意识，投标白忙活</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">👤</span>② 目标用户</h4>
+        <ul>
+          <li>主用户：区域渠道销售 / 渠道运营专员</li>
+          <li>次用户：经销商商务经理 / 仓库管理员</li>
+          <li>审核人：事业部合规总监</li>
+          <li>规模：试点20家 → Q1推广80家</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">⚙️</span>③ 输入数据源</h4>
+        <ul>
+          <li>ERP：批号级出库明细+效期</li>
+          <li>UDI系统：最终流向医院</li>
+          <li>合规系统：经销商资质+证件到期日</li>
+          <li>CRM：销售归属区域</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🧠</span>④ AI 能力边界</h4>
+        <ul>
+          <li>确定性：效期预警/流向串货检测 (纯规则计算)</li>
+          <li>大模型：AI生成跨区调拨建议书+话术</li>
+          <li>AI不可替：最终销售决策/罚款审批</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📱</span>⑤ 触达渠道</h4>
+        <ul>
+          <li>主触达：AD平台 Web 看板大屏</li>
+          <li>推送：企微应用每周一09:00风险周报</li>
+          <li>提醒：临近效期/资质到期 红色弹窗</li>
+          <li>响应：≤3天内必须处置闭环</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">🎯</span>⑥ 核心功能 (MVP必备)</h4>
+        <ul>
+          <li><b>效期热力图</b>：按经销商×产品矩阵着色；红色=30天内/黄色=60天/绿色=安全；点击可查看批号明细</li>
+          <li><b>窜货异常卡</b>：近30天销量同比阈值+流向跨界判定；疑似窜货一键生成核查清单派给销售</li>
+          <li><b>资质到期日历</b>：近90天到期证照列表；一键发送催更通知+邮件</li>
+          <li><b>AI调拨建议</b>：即将过期品+邻近缺口经销商自动配对，一键生成调拨单草稿</li>
+          <li><b>处置闭环状态机</b>：红(未处理)→黄(处理中)→绿(已核销)；超时自动升级上级</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">📤</span>⑦ 输出物 / 用户拿到什么</h4>
+        <ul>
+          <li>渠道风险周报 PDF 邮件版 (全员)</li>
+          <li>批号级效期清单 Excel 可导出</li>
+          <li>窜货嫌疑核查派单 企微卡片</li>
+          <li>AI 跨区调拨建议书 Word (可编辑)</li>
+          <li>资质到期催缴邮件+短信模板 (可一键发送)</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📐</span>⑧ 产品度量指标</h4>
+        <div class="metric-box" style="flex-direction:column;">
+          <div class="metric"><div class="label">效期损失率</div><div class="base">2-5%</div><div class="target">≤ 0.8%</div></div>
+          <div class="metric"><div class="label">窜货发现时效</div><div class="base">2-3个月</div><div class="target">≤ 3天</div></div>
+          <div class="metric"><div class="label">资质废标率</div><div class="base">20%废标源于此</div><div class="target">= 0</div></div>
+        </div>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🗓️</span>⑨ MVP 上线计划</h4>
+        <ul>
+          <li><b>2026-08</b>：数据打通 (ERP/UDI/合规)</li>
+          <li><b>2026-09</b>：前端看板MVP+基础规则</li>
+          <li><b>2026-10</b>：AI调拨建议上线+试点</li>
+          <li><b>2026-11</b>：20家试点验收</li>
+          <li><b>2026-12</b>：MVP1一阶北极星达成</li>
+        </ul>
+      </div>
+      <div class="cell full">
+        <h4><span class="ico">🔗</span>⑩ 产品思维四要素闭环 · 北极星传导链 (可量化)</h4>
+        <div class="chain">
+          <div class="chain-box c1"><h5>① 痛点 Problem</h5><p>效期报废2-5%+窜货2-3月延迟发现+资质废标，单商年利润吞噬 12-30万</p></div>
+          <div class="chain-box c2"><h5>② 功能 Solution</h5><p>A1风险看板三剑客：效期热力图+窜货检测卡+资质日历+AI跨区调拨建议书</p></div>
+          <div class="chain-box c3"><h5>③ 业务影响 Impact</h5><p>效期损失↓60% → 每商月省 4万；窜货3天发现；资质废标归零</p></div>
+          <div class="chain-box c4"><h5>④ 北极星传导 Northstar</h5><p>经销商利润↑→留存率↑ 5% → 2027Q2 单商月销 86.3万→93.0万 ≈ <b>+7.8%</b> 贡献</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A3 场景 -->
+  <div class="canvas hidden" id="c1">
+    <div class="scene-head">
+      <div>
+        <h2>A3 · 投标资料智能生成 & 废标风险校验</h2>
+        <div style="margin-top:6px; opacity:.95; font-size:14px;">优先级评估 8.93 分 · Top 2 · 直接带动增量 · 销售最有感功能</div>
+      </div>
+      <div class="scene-badges">
+        <span class="badge">🔥 优先级 #2</span>
+        <span class="badge">💰 年度贡献 +12.0%</span>
+        <span class="badge">🏆 最大北极星贡献来源</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="cell">
+        <h4><span class="ico">😨</span>① 核心用户痛点</h4>
+        <ul>
+          <li>标书制作：3-5天/份，专人跨系统找资质</li>
+          <li>废标率高：10-15% 因资质/格式/内容</li>
+          <li>中标率低：行业仅 10-15%，信息不对称</li>
+          <li>反复改：销售+投标专员来回邮件修改10+版</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">👤</span>② 目标用户</h4>
+        <ul>
+          <li>主用户：经销商投标专员 / 渠道销售</li>
+          <li>次用户：原厂投标支持小组</li>
+          <li>审核人：经销商商务总监</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">⚙️</span>③ 输入数据源</h4>
+        <ul>
+          <li>经销商上传：招标公告 PDF 或 Word</li>
+          <li>RAG知识库：原厂资质PDF+ISO+注册证</li>
+          <li>历史案例库：近3年结构化高分中标标书(≥120份)</li>
+          <li>时间校准：资质有效期实时校验API</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🧠</span>④ AI 能力边界</h4>
+        <ul>
+          <li>大模型：评分细则抽取、文案写作、案例匹配</li>
+          <li>确定性：资质有效期拦截、格式一致性校验</li>
+          <li>AI不可替：最终盖章/签名/报价</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📱</span>⑤ 触达渠道</h4>
+        <ul>
+          <li>AD平台 Web 投标中心 (主入口)</li>
+          <li>输出：一键下载 Word 初稿</li>
+          <li>提醒：临近截标+资质即将过期双提醒</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">🎯</span>⑥ 核心功能 (MVP必备)</h4>
+        <ul>
+          <li><b>PDF 评分细则抽取</b>：上传招标书 → AI 列出 10-30 项评分要求+分值权重</li>
+          <li><b>资质自动匹配</b>：逐项匹配原厂对应资质；缺项黄色高亮+红色阻断(必选资质缺失不可导出)</li>
+          <li><b>技术标智能写作</b>：基于历史高分案例自动撰写项目案例/实施方案/售后服务条款</li>
+          <li><b>废标风险检测</b>：资质30天内到期/签字页遗漏/格式不符/盖章位错误等 30+ 红线规则扫描</li>
+          <li><b>Word 初稿导出</b>：保留招标方原格式要求，人工只需校对+填写报价</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">📤</span>⑦ 输出物 / 用户拿到什么</h4>
+        <ul>
+          <li>可编辑 Word 标书初稿 (带目录、模板)</li>
+          <li>废标风险检测报告 (PDF + 逐项修复建议)</li>
+          <li>评分项逐项匹配清单 Excel (含溯源引用)</li>
+          <li>缺项/过期资质补件提醒清单 (企微卡片)</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📐</span>⑧ 产品度量指标</h4>
+        <div class="metric-box" style="flex-direction:column;">
+          <div class="metric"><div class="label">标书初稿耗时</div><div class="base">3-5天</div><div class="target">1小时 + 半人天校</div></div>
+          <div class="metric"><div class="label">技术类废标率</div><div class="base">10-15%</div><div class="target">≤ 3%</div></div>
+          <div class="metric"><div class="label">中标率提升</div><div class="base">行业10-15%</div><div class="target">≥ 25% (翻倍)</div></div>
+        </div>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🗓️</span>⑨ MVP 上线计划</h4>
+        <ul>
+          <li><b>2026-08</b>：知识库建设+历史标书结构化</li>
+          <li><b>2026-09</b>：评分抽取+资质匹配MVP</li>
+          <li><b>2026-10</b>：废标检测+Word导出上线</li>
+          <li><b>2026-11</b>：试点 Q4 投标季真实使用</li>
+          <li><b>2026-12</b>：验收+迭代Q1版</li>
+        </ul>
+      </div>
+      <div class="cell full">
+        <h4><span class="ico">🔗</span>⑩ 产品思维四要素闭环 · 北极星传导链 (可量化)</h4>
+        <div class="chain">
+          <div class="chain-box c1"><h5>① 痛点 Problem</h5><p>标书制作5天/份，废标10-15%，中标率仅15%，大量商机+时间精力双浪费</p></div>
+          <div class="chain-box c2"><h5>② 功能 Solution</h5><p>A3投标助手：PDF评分抽取+资质自动匹配+历史高分案例复用+30+废标红线扫描</p></div>
+          <div class="chain-box c3"><h5>③ 业务影响 Impact</h5><p>投标耗时↓90%；废标率15%→3%；中标率15%→25% (每季度多中标≈60%)</p></div>
+          <div class="chain-box c4"><h5>④ 北极星传导 Northstar</h5><p>签约项目数翻倍 → 直接拉动出货量 → 单商月销 86.3万→96.7万 ≈ <b>+12.0%</b> 最大单一贡献源</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A5 场景 -->
+  <div class="canvas hidden" id="c2">
+    <div class="scene-head">
+      <div>
+        <h2>A5 · 经销商智能问答助手 (RAG大模型 · 9大知识库)</h2>
+        <div style="margin-top:6px; opacity:.95; font-size:14px;">优先级评估 11.11 分 · Top 1 · 产能放大器 · 新人产能×4</div>
+      </div>
+      <div class="scene-badges">
+        <span class="badge">🔥 优先级 #1 (分)</span>
+        <span class="badge">⚡ 新人产能×4</span>
+        <span class="badge">🆘 服务覆盖+20%</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="cell">
+        <h4><span class="ico">😨</span>① 核心用户痛点</h4>
+        <ul>
+          <li>新人上手慢：传统培训3-6个月才独立</li>
+          <li>重复答疑：支持专员60-70%时间答FAQ</li>
+          <li>知识分散：手册/邮件/微信 找信息费时</li>
+          <li>口径不一：销售口头告知与书面政策矛盾</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">👤</span>② 目标用户</h4>
+        <ul>
+          <li>主用户：经销商新人 / 商务专员</li>
+          <li>次用户：渠道销售 / 原厂支持专员</li>
+          <li>C端：装机医院护士/设备科</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">⚙️</span>③ 输入数据源</h4>
+        <ul>
+          <li>9大类知识库(操作/价格/分级/维保/资质/流程/物流/培训/合规)</li>
+          <li>历史工单：近2年2000+条已解决工单</li>
+          <li>实时接入：价格政策/库存状态API</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🧠</span>④ AI 能力边界</h4>
+        <ul>
+          <li>大模型RAG：问答推理+溯源引用</li>
+          <li>确定性：库存/价格API实时查询</li>
+          <li>AI不可替：投诉/客情/商务谈判</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📱</span>⑤ 触达渠道</h4>
+        <ul>
+          <li>主：企微侧边栏H5 (随时呼出)</li>
+          <li>次：AD平台对话窗口</li>
+          <li>兜底：超范围→转人工工单系统</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">🎯</span>⑥ 核心功能 (MVP必备)</h4>
+        <ul>
+          <li><b>RAG 溯源问答</b>：用户提问 → 返回答案+引用页码+原文片段</li>
+          <li><b>5类快捷问</b>：产品/价格/投标/维保/政策 预置高频问题按钮</li>
+          <li><b>新人成长计划</b>：入职第一天自动推送7天自学清单+测验</li>
+          <li><b>故障排障引导</b>：设备报错码E××× → 3步标准排障流程</li>
+          <li><b>转人工工单</b>：AI自动生成问题摘要+历史上下文，派给对应专员</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">📤</span>⑦ 输出物 / 用户拿到什么</h4>
+        <ul>
+          <li>带溯源引用的精准答案</li>
+          <li>故障排障一步步图文指引</li>
+          <li>新人 7/14/30 天阶段性学习报告</li>
+          <li>升级人工时自动创建的工单摘要</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📐</span>⑧ 产品度量指标</h4>
+        <div class="metric-box" style="flex-direction:column;">
+          <div class="metric"><div class="label">标准问题自助率</div><div class="base">20%</div><div class="target">≥ 90%</div></div>
+          <div class="metric"><div class="label">新人上岗周期</div><div class="base">3-6个月</div><div class="target">2-4周 (-73%)</div></div>
+          <div class="metric"><div class="label">专员重复答疑占比</div><div class="base">60-70%</div><div class="target">≤ 25%</div></div>
+        </div>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🗓️</span>⑨ MVP 上线计划</h4>
+        <ul>
+          <li><b>2026-08</b>：知识库向量化+准确度校准</li>
+          <li><b>2026-09</b>：对话页+企微侧边栏上线</li>
+          <li><b>2026-10</b>：新人学习流+工单转接</li>
+          <li><b>2026-11</b>：答案满意度迭代</li>
+          <li><b>2026-12</b>：MVP1验收+80家推广</li>
+        </ul>
+      </div>
+      <div class="cell full">
+        <h4><span class="ico">🔗</span>⑩ 产品思维四要素闭环 · 北极星传导链 (可量化)</h4>
+        <div class="chain">
+          <div class="chain-box c1"><h5>① 痛点 Problem</h5><p>新人3-6个月独立；支持专员70%时间重复答FAQ；服务产能上限卡死</p></div>
+          <div class="chain-box c2"><h5>② 功能 Solution</h5><p>A5智能问答：RAG 9知识库溯源答案+故障排障引导+新人成长计划+转人工工单</p></div>
+          <div class="chain-box c3"><h5>③ 业务影响 Impact</h5><p>新人周期↓73%；自助率↑85%；专员重复答疑工时释放45% → 可服务经销商数量+20%</p></div>
+          <div class="chain-box c4"><h5>④ 北极星传导 Northstar</h5><p>服务覆盖↑+腰部经销商增速↑ → 单商月销贡献约 <b>+4.0%</b>；配合A7评级合计<b>+5.5%</b></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A6 场景 -->
+  <div class="canvas hidden" id="c3">
+    <div class="scene-head">
+      <div>
+        <h2>A6 · 智能对账 & 回款催缴分层助手</h2>
+        <div style="margin-top:6px; opacity:.95; font-size:14px;">优先级评估 11.25 分 · Top 1 · 财务止血 · 现金流生死线</div>
+      </div>
+      <div class="scene-badges">
+        <span class="badge">🔥 优先级 #1 (分)</span>
+        <span class="badge">💳 回款周期 -20%</span>
+        <span class="badge">📉 超期款 18%→≤10%</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="cell">
+        <h4><span class="ico">😨</span>① 核心用户痛点</h4>
+        <ul>
+          <li>对账慢：每月5天/人，差异项8-12%有争议</li>
+          <li>回款长：90-120天，资金占压风险大</li>
+          <li>催缴难：话术不统一，超120天款占比18%</li>
+          <li>对账难：批号/消耗/退货差异无法归因</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">👤</span>② 目标用户</h4>
+        <ul>
+          <li>主用户：波科财务应收组 / 销售</li>
+          <li>次用户：经销商财务/商务</li>
+          <li>监控：财务总监/应收会计</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">⚙️</span>③ 输入数据源</h4>
+        <ul>
+          <li>原厂ERP：出库明细(批号级)</li>
+          <li>经销商上报：医院消耗确认单/退货单</li>
+          <li>财务系统：发票金额/到账记录/账龄</li>
+          <li>授信系统：经销商当前授信额度</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🧠</span>④ AI 能力边界</h4>
+        <ul>
+          <li>确定性：批号级自动比对/差异归因</li>
+          <li>大模型：账龄分层差异化催缴话术生成</li>
+          <li>AI不可替：豁免坏账审批/授信调整决策</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📱</span>⑤ 触达渠道</h4>
+        <ul>
+          <li>主：AD平台财务对账中心页面</li>
+          <li>推送：企微回款提醒卡片(按账龄)</li>
+          <li>输出：对账单PDF/催缴函Word下载</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">🎯</span>⑥ 核心功能 (MVP必备)</h4>
+        <ul>
+          <li><b>AI差异自动比对</b>：原厂出库 vs 医院消耗 → 批号级匹配；差异项自动归因(未确认/退货/补发/错发)</li>
+          <li><b>账龄5档分层</b>：30/60/90/120/>120 天 5 档颜色标注</li>
+          <li><b>差异化催缴话术</b>：5档力度 (温和提醒/压力函/警告函/停供预警/法务通知) 自动生成 Word</li>
+          <li><b>销售一键触达</b>：企微卡片一键发送给对应区域销售+经销商商务</li>
+          <li><b>应收大屏</b>：全国/区域/单商三级透视；超期占比实时刷新</li>
+        </ul>
+      </div>
+      <div class="cell large">
+        <h4><span class="ico">📤</span>⑦ 输出物 / 用户拿到什么</h4>
+        <ul>
+          <li>批号级差异对账单 Excel (含差异类型列)</li>
+          <li>账龄分层催缴函 Word (5档可编辑)</li>
+          <li>每月应收账龄分析报告 PDF</li>
+          <li>企微回款提醒卡片 (附快速对账链接)</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">📐</span>⑧ 产品度量指标</h4>
+        <div class="metric-box" style="flex-direction:column;">
+          <div class="metric"><div class="label">平均回款周期</div><div class="base">90-120天</div><div class="target">72-96天 (-20%)</div></div>
+          <div class="metric"><div class="label">对账争议率</div><div class="base">8-12%</div><div class="target">≤ 3%</div></div>
+          <div class="metric"><div class="label">>120天超期应收占比</div><div class="base">18%</div><div class="target">≤ 10%</div></div>
+        </div>
+      </div>
+      <div class="cell">
+        <h4><span class="ico">🗓️</span>⑨ MVP 上线计划</h4>
+        <ul>
+          <li><b>2026-09</b>：ERP/财务数据打通</li>
+          <li><b>2026-10</b>：差异比对+账龄分层上线</li>
+          <li><b>2026-11</b>：催缴话术+企微推送</li>
+          <li><b>2026-12</b>：试点验收+Q1推广</li>
+          <li><b>2027-Q1</b>：迭代授信联动</li>
+        </ul>
+      </div>
+      <div class="cell full">
+        <h4><span class="ico">🔗</span>⑩ 产品思维四要素闭环 · 北极星传导链 (可量化)</h4>
+        <div class="chain">
+          <div class="chain-box c1"><h5>① 痛点 Problem</h5><p>回款周期105天；>120天超期18%坏账风险；对账慢导致下单能力受限</p></div>
+          <div class="chain-box c2"><h5>② 功能 Solution</h5><p>A6对账回款：批号级自动差异比对+账龄5档分层+5档力度催缴话术+企微一键触达</p></div>
+          <div class="chain-box c3"><h5>③ 业务影响 Impact</h5><p>回款周期↓20%；超期应收占比↓44%；资金周转率↑ → 经销商可下单能力释放</p></div>
+          <div class="chain-box c4"><h5>④ 北极星传导 Northstar</h5><p>资金周转↑+坏账风险↓ → 单商月销 86.3万→91.9万 ≈ <b>+6.5%</b> 年度贡献</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+  function switchTab(i){
+    document.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('active',k===i));
+    for(let k=0;k<4;k++) document.getElementById('c'+k).classList.toggle('hidden',k!==i);
+  }
+</script>
+</body>
+</html>

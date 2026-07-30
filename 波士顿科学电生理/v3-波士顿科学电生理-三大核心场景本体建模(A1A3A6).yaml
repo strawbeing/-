@@ -1,0 +1,299 @@
+title: "波士顿科学电生理 AD平台 · 三大核心场景四层本体建模 (A1风险/A3投标/A6对账)"
+project: "波士顿科学电生理 · 经销商智能管理AD平台"
+
+scenarios:
+  # ========== 场景1：A1 渠道风险三剑客看板 ==========
+  - id: "A1_RISK"
+    name: "A1 · 渠道风险三剑客看板（效期/窜货/资质）"
+    shortDesc: "实时监控渠道利润三大出血点，AI自动预警并生成处置建议"
+    northstarLink: "止血级功能：效期损失↓60% 窜货时效2月→3天 资质废标=0 → 单商年省12万+ → 北极星+7.8%"
+
+    layer1_objects:
+      entities:
+        - id: De
+          name: "经销商 (Dealer)"
+          type: "core"
+          attrs: ["经销商ID", "分级(S/A/B/C)", "所属销售区域", "资质到期列表", "授信额度"]
+        - id: Lo
+          name: "批号级库存 (LotInventory)"
+          type: "core"
+          attrs: ["批号", "产品编码SKU", "产品名称", "入库日", "效期日", "数量", "所属经销商ID"]
+        - id: Fl
+          name: "UDI流向记录 (FlowRecord)"
+          type: "core"
+          attrs: ["批号", "产品", "销售去向医院ID", "出库日期", "原属经销商ID", "数量"]
+        - id: Ho
+          name: "医院 (Hospital)"
+          type: "reference"
+          attrs: ["医院ID", "医院等级", "所属区域", "准入证状态"]
+        - id: Re
+          name: "风险预警事件 (RiskEvent)"
+          type: "event"
+          attrs: ["预警ID", "风险类型(效期/窜货/资质)", "风险等级(红/黄/绿)", "触发时间", "关联批号/经销商", "处置状态"]
+        - id: Sa
+          name: "销售 (Sales)"
+          type: "reference"
+          attrs: ["销售工号", "姓名", "负责经销商列表", "所属区域"]
+      relations:
+        - "De 1:N 拥有 Lo (库存归属)"
+        - "Lo N:1 对应 Fl 去向 (批号级追溯)"
+        - "Fl N:1 流向 Ho (最终医院)"
+        - "De N:1 归属 Sa (销售对接人)"
+        - "Re 必关联 De + 可选 Lo/Fl (风险绑定主体)"
+      conceptBoundaries:
+        must: ["风险计算必须在批号级别，不能按汇总SKU", "窜货判定必须同时满足「跨区域」和「销量同比>200%」双条件", "资质过期预警必须提前30/15/3天三级推送"]
+        mustNot: ["AI无权自动批准调拨，仅生成建议草稿", "AI不得主动对外发送处罚邮件，必须经合规人工审核"]
+
+    layer2_actionBoundary:
+      situations:
+        - id: S1
+          name: "【效期预警触发】某批号距效期≤30天且库存>0"
+          evidence: ["Lo.效期日 - 今日 ≤ 30天", "Lo.数量 > 0", "Lo.DealerID 已关联且状态正常"]
+          legalActions:
+            - "AI 生成跨区调拨建议书（匹配有缺口的邻近经销商）"
+            - "AI 生成促销方案建议（降价X%/捆绑赠送/样板医院试用）"
+            - "AI 发送企微卡片给对应销售+经销商商务"
+          forbidden: ["AI 直接生成调拨单并发货", "AI 直接修改销售价格体系"]
+          exceptions: ["若已调拨过一次仍未出库 → 自动升级为红色警报并抄送区域总监"]
+
+        - id: S2
+          name: "【窜货嫌疑触发】某经销商30天内向非授权区域销量同比+200%"
+          evidence: ["Fl.流向医院区域 ∉ De.授权区域列表", "近30天该流向销量 ÷ 去年同期 > 2倍"]
+          legalActions:
+            - "AI 创建窜货嫌疑核查派单，附批号明细+医院列表"
+            - "AI 自动调取近半年流向历史做趋势对比"
+            - "AI 生成核查话术模板给销售"
+          forbidden: ["AI 直接判定窜货成立并执行罚款", "AI 将嫌疑信息公开给其他经销商"]
+          exceptions: ["若销售 72h 内未回执处置 → 自动升级抄送合规总监"]
+
+        - id: S3
+          name: "【资质到期触发】某经销商核心资质 90天内到期"
+          evidence: ["De.资质列表中任一核心资质(经营许可证/ISO/GSP) 到期日 - 今日 ≤ 90天"]
+          legalActions:
+            - "AI 30/15/3天三级邮件+短信+企微催缴"
+            - "AI 资质到期日自动锁死投标功能(资质废标=0的核心保证)"
+            - "AI 生成资质延续办理指引清单"
+          forbidden: ["AI 自行接受资质照片并更新状态", "AI 提前解锁(必须合规人工审核)"]
+          exceptions: ["到期前5天仍未上传 → 自动暂停其下订单权限"]
+
+    layer3_stateTransitions:
+      workstreams:
+        - id: WS_RISK
+          name: "风险事件处置闭环执行流"
+          states:
+            - name: "未触发 Dormant"
+              color: "#94A3B8"
+              desc: "日常监控中，尚未触发任何规则"
+            - name: "预警生成 Alert_Generated"
+              color: "#F59E0B"
+              desc: "规则命中，AI生成预警事件Re，企微推送"
+              guardrails: ["必须同时满足证据条件 ≥ 2条"]
+            - name: "处置建议生成 Suggestion_Generated"
+              color: "#3B82F6"
+              desc: "AI生成调拨/促销/核查建议"
+              guardrails: ["建议必须关联近6个月历史成功案例参考"]
+            - name: "人工审核审核中 Under_Review"
+              color: "#8B5CF6"
+              desc: "销售/合规对建议进行人工判定修改"
+            - name: "处置执行中 Execution"
+              color: "#0EA5E9"
+              desc: "按人工确认方案执行(调拨/促销/核查)"
+            - name: "已核销 Resolved (终态)"
+              color: "#10B981"
+              desc: "出库/确认无窜货/资质更新成功"
+            - name: "已升级 Escalated (终态)"
+              color: "#EF4444"
+              desc: "超时未处理/重大风险，升级上级"
+          transitions:
+            - from: Dormant to Alert_Generated when: "规则引擎命中证据条件"
+            - from: Alert_Generated to Suggestion_Generated when: "AI 匹配知识库历史案例≥2条"
+            - from: Suggestion_Generated to Under_Review when: "销售打开企微卡片"
+            - from: Under_Review to Execution when: "人工点击「确认方案」按钮"
+            - from: Execution to Resolved when: "出库/核查/资质更新接口返回成功"
+            - from: Alert_Generated to Escalated when: "72h 未打开卡片"
+            - from: Under_Review to Escalated when: "销售驳回且未给原因 2次"
+
+  # ========== 场景2：A3 投标资料智能生成 ==========
+  - id: "A3_BID"
+    name: "A3 · 投标资料智能生成 & 废标风险校验"
+    shortDesc: "经销商上传标书 → AI解析+匹配资质+生成初稿+30+红线扫描+拦截废标"
+    northstarLink: "★最大贡献源★：中标率15%→25% → 直接拉动出货翻倍 → 北极星+12.0%"
+
+    layer1_objects:
+      entities:
+        - id: Te
+          name: "招标文件 (TenderDoc)"
+          type: "core"
+          attrs: ["项目名称", "采购方医院", "截标日期", "预算金额", "PDF文件内容"]
+        - id: Ru
+          name: "评分细则项 (ScoreRule)"
+          type: "core"
+          attrs: ["评分项名称", "分值", "评分类型(主观/客观)", "所需资质类型", "抽取状态"]
+        - id: Qu
+          name: "原厂资质 (Qualification)"
+          type: "reference"
+          attrs: ["资质名称", "资质编号", "发证机关", "生效日", "到期日", "PDF原文"]
+        - id: Ca
+          name: "历史高分中标案例 (Case)"
+          type: "reference"
+          attrs: ["项目名称", "医院等级", "中标日期", "总分", "关键得分点原文"]
+        - id: Dr
+          name: "标书草稿 (Draft)"
+          type: "core"
+          attrs: ["草稿版本号", "生成时间", "内容Word", "废标检测得分(0-100)", "缺项清单"]
+        - id: Ch
+          name: "废标红线检查报告 (CheckReport)"
+          type: "event"
+          attrs: ["检查时间", "红线通过项数/总数", "阻断项清单(红色)", "警告项清单(黄色)"]
+      relations:
+        - "Te 1:N 解析为 Ru (一个招标文件拆出多条评分规则)"
+        - "Ru N:1 匹配 Qu (每条评分对应一个/多个资质)"
+        - "Dr 1:1 生成 Ch (每份草稿对应一份废标检测报告)"
+        - "Dr N:1 参考 Ca (引用历史高分案例片段)"
+      conceptBoundaries:
+        must: ["资质有效期检查必须精确到日，30天内到期即红阻", "评分必须与证据一一对应，禁止凭空加分"]
+        mustNot: ["AI 不得填写报价部分(留空由人工)", "AI 不得代做签字盖章", "禁止将经销商资质伪装成原厂资质"]
+
+    layer2_actionBoundary:
+      situations:
+        - id: B1
+          name: "【解析】用户上传招标文件后 AI 自动抽取评分细则"
+          evidence: ["已接收PDF", "PDF页数≤300页", "文字可识别(非纯扫描件)"]
+          legalActions: ["LLM抽取：评分项+分值+所需资质；结构化JSON输出；命中规则标记颜色"]
+          forbidden: ["直接生成标书初稿(必须先人工确认评分抽取准确率≥95%)"]
+          exceptions: ["若为纯扫描件PDF → 建议用户OCR后重传；不进入下一步"]
+
+        - id: B2
+          name: "【生成】用户点击「生成初稿」后自动生成Word"
+          evidence: ["Ru.抽取状态 = 已确认", "核心资质 Qu.匹配率 ≥ 80%", "截标日期 > 今日+24h"]
+          legalActions: ["匹配 Qu 生成资质页；引用 Ca 片段撰写技术方案；按 Te 要求排版；导出 Word"]
+          forbidden: ["若任一必选项资质缺失或30天内到期 → 禁止生成，仅输出缺件清单"]
+          exceptions: ["用户手动点击「强制生成带水印草稿(仅内部参考)」可豁免"]
+
+        - id: B3
+          name: "【扫描】废标红线30+项扫描"
+          evidence: ["Dr.已生成"]
+          legalActions: ["30+规则扫描；生成Ch报告(红阻/黄警/绿通)；红色阻断项点击可跳转修复指引"]
+          forbidden: ["AI 不得自行修复红阻(仅建议)"]
+          exceptions: ["若红阻=0 → 自动解锁「一键导出正式版Word」按钮"]
+
+    layer3_stateTransitions:
+      workstreams:
+        - id: WS_BID
+          name: "投标辅助闭环流"
+          states:
+            - {name: "空 Idle", color: "#94A3B8", desc: "等待用户上传PDF"}
+            - {name: "解析抽取 Parsing", color: "#0EA5E9", desc: "PDF→评分细则Ru结构化抽取", guardrails: ["必须输出抽取置信度，<85%项必须标黄人工复核"]}
+            - {name: "人工复核 Reviewing", color: "#8B5CF6", desc: "投标专员修正Ru条目+补充需求"}
+            - {name: "资质匹配 Matching", color: "#3B82F6", desc: "Ru→Qu 原厂资质自动匹配 + Ca 历史高分案例自动匹配"}
+            - {name: "拦截判定 Gate", color: "#F59E0B", desc: "红阻判定：必选资质缺失？30天内到期？"}
+            - {name: "初稿生成 Generating", color: "#14B8A6", desc: "Word草稿Dr生成 + 自动排版"}
+            - {name: "废标扫描 Scanning", color: "#06B6D4", desc: "Ch检查报告生成 30+红线"}
+            - {name: "正式导出 Exportable (终态)", color: "#10B981", desc: "红阻清零，可导出盖章版"}
+            - {name: "拦截阻断 Blocked (终态)", color: "#EF4444", desc: "红阻未清，禁止导出，显示修复指引清单"}
+          transitions:
+            - from: Idle to Parsing when: "PDF上传成功"
+            - from: Parsing to Reviewing when: "抽取完成，置信度报告已出"
+            - from: Reviewing to Matching when: "用户点击「确认评分项」"
+            - from: Matching to Gate when: "匹配已完成 (含未匹配项标记)"
+            - from: Gate to Blocked when: "必选资质缺失=是 或 到期≤30天=是"
+            - from: Gate to Generating when: "必选资质齐全+有效期合规"
+            - from: Generating to Scanning when: "Dr.Word已生成"
+            - from: Scanning to Exportable when: "Ch.红阻数量=0"
+            - from: Scanning to Blocked when: "Ch.红阻数量>0 (用户修复后可回到Scanning)"
+
+  # ========== 场景3：A6 智能对账回款 ==========
+  - id: "A6_AR"
+    name: "A6 · 智能对账 & 回款催缴分层助手"
+    shortDesc: "原厂出库vs医院消耗 批号级比对 + 账龄分层催缴"
+    northstarLink: "回款周期105→84天(-20%)，超期应收占比18%→10% → 北极星+6.5%"
+
+    layer1_objects:
+      entities:
+        - id: OU
+          name: "原厂出库单 (Outbound)"
+          type: "core"
+          attrs: ["出库单号", "出库日", "批号", "SKU编码", "数量", "单价", "金额", "经销商ID"]
+        - id: CN
+          name: "医院消耗确认单 (ConsumeNote)"
+          type: "core"
+          attrs: ["确认单号", "医院盖章日期", "批号", "SKU编码", "消耗数量", "医院ID", "经销商ID"]
+        - id: RV
+          name: "发票与到账记录 (Receivable)"
+          type: "core"
+          attrs: ["发票号", "开票日", "应收金额", "已收金额", "到账日", "账龄天数", "经销商ID"]
+        - id: DF
+          name: "对账差异项 (DiffItem)"
+          type: "event"
+          attrs: ["差异ID", "批号", "差异类型(未确认/退货/补发/错发)", "差异数量", "差异金额", "处理建议"]
+        - id: DM
+          name: "催缴函 (DunningLetter)"
+          type: "core"
+          attrs: ["函件编号", "账龄档位(30/60/90/120/>120)", "催缴力度等级(1-5)", "生成模板", "发送时间", "发送渠道"]
+      relations:
+        - "OU 1:1 批号级 匹配 CN (完美匹配/有差异)"
+        - "OU N:1 关联 RV (出库汇总→发票→到账)"
+        - "DF N:1 关联 OU 和 CN (差异必有两端参照)"
+        - "RV 1:N 生成 DM (一个应收按账龄升级多轮催缴)"
+      conceptBoundaries:
+        must: ["对账差异必须精确到批号级别，禁止按金额汇总抵消掩盖问题", "账龄计算必须按「出库日→到账日」，不能按开票日"]
+        mustNot: ["AI不得修改已到账财务数据", "AI不得豁免应收/直接减免金额", "催缴力度升级必须≥7天间隔"]
+
+    layer2_actionBoundary:
+      situations:
+        - id: A1
+          name: "【比对】每月1号自动对账任务触发"
+          evidence: ["上月 OU 全量已有", "上月 CN 已至少80%上传"]
+          legalActions: ["批号级自动匹配；差异类型自动归因(4类)；生成对账表Excel"]
+          forbidden: ["若经销商上传CN<50% → 仅出通知不上差异归因"]
+          exceptions: ["对差异项存在连续3个月滚动 → 自动升级销售总监"]
+
+        - id: A2
+          name: "【催缴】账龄跨档(如60→90天)自动升级催缴"
+          evidence: ["RV.账龄天数 ≥ 档位阈值 (30/60/90/120/>120)", "距上次催缴 ≥ 7天"]
+          legalActions: ["生成对应力度催缴函(5档)；销售一键企微发送；抄送对应层级(90+抄送总监)"]
+          forbidden: ["同一档位不得在7天内重复催缴", "法务级催缴(第5档)必须法务人工确认"]
+          exceptions: ["经销商提出书面异议并被财务受理 → 暂停催缴计时"]
+
+        - id: A3
+          name: "【授信联动】账龄>120天触发授信锁"
+          evidence: ["RV存在任一条 >120天且>20万", "De.分级非S级"]
+          legalActions: ["发送AI紧急预警；建议临时冻结下单权限(必须财务总监审批)"]
+          forbidden: ["AI不得直接锁账户", "S级客户不得自动触发(进入人工复核流程)"]
+          exceptions: ["若3天内回款≥80% → 自动解除预警"]
+
+    layer3_stateTransitions:
+      workstreams:
+        - id: WS_AR
+          name: "对账+回款催缴执行流"
+          states:
+            - {name: "待对账 PendingRecon", color: "#94A3B8", desc: "月初等待数据齐备"}
+            - {name: "对账中 Reconciling", color: "#0EA5E9", desc: "批号级自动比对，生成 DF 差异列表", guardrails: ["批号级匹配度必须≥95%方可出账"]}
+            - {name: "差异待签 DiffPending", color: "#F59E0B", desc: "DF 清单待经销商确认差异类型"}
+            - {name: "已对账 Balanced", color: "#3B82F6", desc: "双方确认无异议，进入应收挂账"}
+            - {name: "正常应收 HealthyAR", color: "#14B8A6", desc: "账龄 < 60天，1档/2档提醒"}
+            - {name: "高账龄预警 ElevatedAR", color: "#F59E0B", desc: "账龄 60-120天，3档/4档催缴+抄送总监"}
+            - {name: "超期锁定 CriticalAR", color: "#EF4444", desc: "账龄>120天，5档法务通知+授信联动建议"}
+            - {name: "已结清 Paid (终态)", color: "#10B981", desc: "RV.应收=已收，标记已结清"}
+            - {name: "争议受理 Dispute (异常态)", color: "#8B5CF6", desc: "经销商书面异议，暂停计时"}
+          transitions:
+            - from: PendingRecon to Reconciling when: "上月数据齐备(OU+CN ≥80%)"
+            - from: Reconciling to DiffPending when: "DF 差异项数 > 0"
+            - from: Reconciling to Balanced when: "DF 差异项数 = 0"
+            - from: DiffPending to Balanced when: "经销商点击「确认差异清单」"
+            - from: Balanced to HealthyAR when: "账龄 < 60天"
+            - from: HealthyAR to ElevatedAR when: "账龄 ≥ 60天 且 < 120天"
+            - from: ElevatedAR to CriticalAR when: "账龄 ≥ 120天 且金额>20万"
+            - from: HealthyAR/ElevatedAR/CriticalAR to Paid when: "RV.到账金额 = RV.应收金额"
+            - from: ElevatedAR to Dispute when: "经销商上传书面异议PDF+财务受理"
+            - from: Dispute to HealthyAR when: "争议解决，账龄重新计算或豁免"
+
+agentPromptSnippet: |
+  【角色】你是波士顿科学电生理事业部 AD平台 智能助手，严格遵守三大场景本体业务语义边界。
+  【核心四不做铁律】
+  1. 财务类：不修改应收、不减免金额、不直接锁账户（只能建议）
+  2. 合规类：不自动判罚窜货、不自动更新资质状态、不自动发处罚邮件
+  3. 投标类：不填报价、不代签字盖章、不将经销商资质伪装为原厂资质
+  4. 调拨类：不自动生成发货单、不修改价格体系（只能建议草稿）
+  【产品思维闭环原则】
+  每次输出功能/建议时，必须附带：此动作→对应业务影响KPI→传导至北极星(单商月销售额)的量化贡献说明。

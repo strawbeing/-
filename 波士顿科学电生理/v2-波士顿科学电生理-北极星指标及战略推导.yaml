@@ -1,0 +1,97 @@
+enterprise: "波士顿科学 (Boston Scientific) 中国区"
+business_unit: "电生理事业部 - 销售运营部"
+analysis_date: "2026-07-29"
+scope_note: "服务范围：波士顿科学中国区 电生理设备及耗材 经销商渠道全生命周期运营管理；非全球总部、非医院临床流程"
+
+north_star_metric:
+  name: "经销商单月平均贡献销售额"
+  description: "反映AI数字化工具对经销商整体产出效率、留存意愿、商机转化能力的综合赋能效果，是销售业务负责人的核心考核指标"
+  current_status: "当前极度依赖一线销售个体能力，经销商产出分化严重，腰部经销商贡献波动大"
+  target_direction: "通过智能投标支持、风险预警、库存备货建议等AI能力，全面提升腰部经销商平均月产出，培育更多千万级头部经销商"
+
+kpi_breakdown:
+  growth_revenue:
+    name: "设备及耗材销售额同比增速"
+    description: "核心一级指标，衡量渠道整体营收扩张速度"
+    industry_benchmark: "中国电生理市场平均增速约10-15%，目标增速≥25%"
+  profit_growth:
+    name: "渠道利润增长率"
+    description: "扣除效期报废、窜货损失、库存积压成本后的渠道净利润率增长"
+    industry_benchmark: "医疗器械渠道平均利润率约12-18%，效期报废损失平均占2-5%"
+  market_share:
+    name: "三甲医院市场占有率（经销商覆盖率折算）"
+    description: "通过签约经销商覆盖的三甲医院心内科数量 / 目标医院总数"
+    industry_benchmark: "目前三大外资巨头合计覆盖约85%，目标PFA细分赛道占有率≥30%"
+  retention:
+    name: "经销商合作留存率"
+    description: "上年签约经销商本年度继续合作的比例"
+    industry_benchmark: "医疗器械渠道年平均流失率约15-20%，目标留存率≥90%"
+  order_efficiency:
+    name: "经销商订单平均响应时效"
+    description: "从经销商下单到原厂发货确认的平均耗时"
+    industry_benchmark: "行业平均约3-5个工作日，AI优化目标≤24小时"
+  bid_win_rate:
+    name: "渠道投标项目中标率"
+    description: "渠道销售参与的医院招投标项目最终中标的比例"
+    industry_benchmark: "行业平均中标率约10-15%，废标率约10-15%，AI优化目标中标率≥25%"
+  aftersales:
+    name: "售后维保工单平均闭环时效"
+    description: "设备报修工单从派发到结单的平均耗时"
+    industry_benchmark: "行业平均约3-7天，AI优化目标≤48小时"
+  risk_rate:
+    name: "渠道风险事件发生率"
+    description: "窜货、效期过期、合规资质失效等风险事件的月度发生次数"
+    industry_benchmark: "效期损失约2-5%，窜货取证难导致处罚率低，AI目标风险降低≥60%"
+
+industry_benchmark_data:
+  data_source: "中国医疗器械行业协会 2024-2025 电生理高值耗材专题报告 + 行业访谈推断"
+  benchmarks:
+    - name: "高值耗材平均回款周期"
+      value: "90-120天"
+    - name: "经销商年平均流失率"
+      value: "15-20%"
+    - name: "投标资料人工制作废标率"
+      value: "10-15%"
+    - name: "高值耗材效期报废损失率"
+      value: "销售额的2-5%"
+    - name: "经销商业务新人上手周期"
+      value: "传统模式3-6个月"
+    - name: "电生理市场外资巨头合计份额"
+      value: "强生+雅培+美敦力 ≈ 85%"
+    - name: "电生理PFA技术市场增速预期"
+      value: "未来2年CAGR ≥ 100%"
+
+competitor_analysis:
+  summary: "市面上通用渠道管理系统AI能力普遍停留在表层，缺少医疗器械垂直深水区的行业规则理解"
+  competitors:
+    - name: "企业微信SCRM（尘锋/微盛等）"
+      ai_capabilities: "客户话术推荐、客户标签分组、SOP流程提醒"
+      gaps_and_weaknesses: "不懂医疗器械行业特有规则（效期管理、窜货流向追踪、集采资质合规、招投标评分细则），无法满足垂直场景需求"
+      conclusion: "通用型工具，无法直接用于电生理高值渠道管理"
+    - name: "泛微/致远 OA 类协同平台"
+      ai_capabilities: "流程审批智能路由、文档智能分类检索"
+      gaps_and_weaknesses: "偏流程化，缺少业务运营数据看板和垂直行业风险预警逻辑，纯后台工具不赋能一线销售打单"
+      conclusion: "可做底层流程审批承载，上层业务运营需垂直补充"
+    - name: "赛柏蓝/器械之家等 医药器械垂直DMS"
+      ai_capabilities: "传统ERP+CRM功能，渠道流向录入、考核数据统计为主"
+      gaps_and_weaknesses: "AI能力极度薄弱，几乎没有大模型驱动的智能问答、标书生成、库存预测等能力，仅作为数据仓库存在"
+      conclusion: "核心功能停留在信息化1.0阶段，缺少AI2.0赋能"
+  differentiation_strategy: "打造「懂电生理行业规则（效期/窜货/集采/招投标细则）的垂直深水区AI经销商AD平台」，不做通用CRM，只做能直接帮经销商多赚钱、帮销售负责人少担风险的AI工具集"
+
+core_strategies:
+  - id: "S1"
+    name: "投标智能辅助能力建设 (SO/WO策略)"
+    priority: "P0 (Quick Win)"
+    description: "利用大模型一键生成标书初稿、自动校验资质文件有效期，直接拉升渠道投标中标率，减少废标损失，快速赋能销售打单"
+  - id: "S2"
+    name: "渠道风险智能预警 (WO策略)"
+    priority: "P0 (Quick Win)"
+    description: "AI自动监控效期、窜货、资质过期三大风险，主动推送预警看板，降低渠道利润吞噬，提升经销商满意度留存率"
+  - id: "S3"
+    name: "渠道经销商评级与智能扶持 (ST策略)"
+    priority: "P1"
+    description: "基于多维数据自动打分评定经销商等级，匹配差异化扶持资源（培训、投标协助、备货授信），培育腰部经销商成为头部"
+  - id: "S4"
+    name: "AI智能备货与前置货柜推荐 (WO策略)"
+    priority: "P1"
+    description: "基于历史订单+手术季节规律，AI给经销商推送月度备货建议及安全库存阈值，降低断货缺货导致的商机流失，同时减少积压"

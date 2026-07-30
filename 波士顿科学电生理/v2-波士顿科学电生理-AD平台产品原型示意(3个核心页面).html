@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波士顿科学电生理 · 经销商智能管理AD平台 产品原型示意 (V2)</title>
+<style>
+    :root {
+        --primary: #0F52BA;
+        --secondary: #00A3E0;
+        --accent: #FF7900;
+        --sidebar: #0F172A;
+        --sidebar-item: #1E293B;
+        --sidebar-active: #0F52BA;
+        --bg: #F1F5F9;
+        --card: #FFFFFF;
+        --text: #0f172a;
+        --text-light: #64748b;
+        --border: #E2E8F0;
+        --success: #10B981;
+        --warning: #F59E0B;
+        --danger: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        margin: 0;
+        padding: 28px;
+        line-height: 1.6;
+    }
+    .container { width: 96%; max-width: 1480px; margin: 0 auto; }
+    .header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 28px 40px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .header h1 { margin: 0; font-size: 1.9em; }
+    .header p { margin: 6px 0 0 0; opacity: 0.92; font-size: 0.92em; }
+
+    /* Tab 切换 */
+    .tabs {
+        background: white;
+        border-radius: 10px;
+        padding: 6px;
+        display: inline-flex;
+        margin-bottom: 22px;
+        border: 1px solid var(--border);
+        gap: 4px;
+    }
+    .tab-btn {
+        border: none;
+        background: transparent;
+        padding: 10px 22px;
+        font-size: 0.9em;
+        border-radius: 7px;
+        cursor: pointer;
+        color: var(--text-light);
+        font-weight: 500;
+        transition: 0.2s;
+    }
+    .tab-btn.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 2px 5px rgba(15, 82, 186, 0.3);
+    }
+    .tab-btn:hover:not(.active) { background: #F1F5F9; color: var(--primary); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ===== 原型通用样式 ===== */
+    .prototype {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+        overflow: hidden;
+        display: flex;
+        min-height: 680px;
+    }
+    /* 侧边栏 */
+    .sidebar {
+        width: 230px;
+        background: var(--sidebar);
+        color: white;
+        padding: 18px 12px;
+        flex-shrink: 0;
+    }
+    .sb-logo {
+        font-weight: bold;
+        padding: 4px 8px 18px;
+        border-bottom: 1px solid #334155;
+        margin-bottom: 16px;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .sb-logo-dot {
+        width: 28px; height: 28px; border-radius: 6px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: inline-flex; align-items:center; justify-content:center;
+        font-weight: bold; font-size: 0.85em;
+    }
+    .sb-menu { list-style: none; padding: 0; margin: 0; }
+    .sb-menu li {
+        padding: 10px 12px;
+        margin-bottom: 4px;
+        border-radius: 7px;
+        font-size: 0.88em;
+        color: #94A3B8;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .sb-menu li:hover { background: var(--sidebar-item); color: white; }
+    .sb-menu li.active { background: var(--sidebar-active); color: white; font-weight: 500;}
+    .sb-icon { width: 18px; text-align: center; display:inline-block;}
+    .sb-badge { background: var(--danger); color: white; padding: 1px 8px; border-radius: 10px; font-size: 0.72em; margin-left:auto; font-weight: bold; }
+
+    /* 主内容区 */
+    .main-content {
+        flex: 1;
+        background: var(--bg);
+        padding: 22px 26px;
+        overflow: auto;
+    }
+    .topbar {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 20px;
+    }
+    .top-title { font-weight: bold; font-size: 1.1em; color: var(--text); }
+    .top-right { display: flex; gap: 10px; align-items: center; }
+    .search-box {
+        background: white; border: 1px solid var(--border);
+        padding: 6px 12px; border-radius: 8px; font-size: 0.84em;
+        width: 260px; color: var(--text-light);
+    }
+    .top-btn {
+        background: var(--primary); color: white; border: none;
+        padding: 7px 16px; border-radius: 7px; font-size: 0.85em;
+        cursor: pointer;
+    }
+    .top-btn.secondary { background: white; color: var(--primary); border: 1px solid var(--primary);}
+
+    /* 统计卡片 */
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px;}
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 16px 18px;
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card::after {
+        content: ""; position: absolute; right: -20px; top: -20px;
+        width: 80px; height: 80px;
+        background: var(--card-color, var(--secondary));
+        opacity: 0.1; border-radius: 50%;
+    }
+    .stat-lbl { font-size: 0.8em; color: var(--text-light); margin-bottom: 5px; }
+    .stat-val { font-size: 1.65em; font-weight: bold; color: var(--text); }
+    .stat-change { font-size: 0.75em; color: var(--success); margin-top: 3px; font-weight: 500;}
+    .stat-change.down { color: var(--danger); }
+
+    /* 页面1：风险看板 */
+    .risk-grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 16px;
+    }
+    .panel {
+        background: white;
+        border-radius: 10px;
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+    }
+    .panel-title {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 14px; padding-bottom: 10px;
+        border-bottom: 1px dashed var(--border);
+    }
+    .panel-title h3 { margin: 0; font-size: 0.98em; color: var(--text); }
+    .panel-title .badge {
+        padding: 3px 9px; border-radius: 5px; font-size: 0.76em; font-weight: 600;
+    }
+    .b-danger { background: #FEE2E2; color: var(--danger); }
+    .b-warn { background: #FEF3C7; color: #92400E; }
+    .b-ok { background: #DCFCE7; color: #166534; }
+    .b-info { background: #DBEAFE; color: var(--primary); }
+
+    .heatmap-row {
+        display: grid;
+        grid-template-columns: 140px repeat(6, 1fr);
+        margin-bottom: 4px;
+        font-size: 0.76em;
+    }
+    .heatmap-cell {
+        padding: 10px 5px;
+        text-align: center;
+        border-radius: 5px;
+        margin: 2px;
+        font-weight: 600;
+        color: white;
+        position: relative;
+        cursor: pointer;
+    }
+    .heatmap-cell:hover { transform: scale(1.04); box-shadow: 0 3px 8px rgba(0,0,0,0.15); z-index: 2;}
+    .heatmap-cell .tooltip {
+        display:none;
+        position: absolute;
+        background: var(--text);
+        color: white;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-size: 0.78em;
+        bottom: 110%;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        z-index: 10;
+        font-weight: normal;
+    }
+    .heatmap-cell:hover .tooltip { display: block; }
+    .h-lbl {
+        display: flex; align-items: center; padding: 8px 10px;
+        font-weight: 600; color: var(--text);
+    }
+
+    .alert-list { max-height: 320px; overflow-y: auto; }
+    .alert-item {
+        display: flex;
+        gap: 12px;
+        padding: 11px 10px;
+        border-bottom: 1px solid #F1F5F9;
+        align-items: flex-start;
+        transition: 0.2s;
+        border-radius: 6px;
+    }
+    .alert-item:hover { background: #F8FAFC; }
+    .alert-icon {
+        width: 32px; height: 32px; border-radius: 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.9em; flex-shrink: 0;
+    }
+    .alert-icon.exp { background: #FEF2F2; color: var(--danger); }
+    .alert-icon.cha { background: #FFF7ED; color: var(--accent); }
+    .alert-icon.cer { background: #EFF6FF; color: var(--primary);}
+    .alert-main { flex: 1; }
+    .alert-title { font-weight: 600; font-size: 0.85em; margin-bottom: 2px; color: var(--text); }
+    .alert-desc { font-size: 0.76em; color: var(--text-light); line-height: 1.45; }
+    .alert-time { font-size: 0.72em; color: var(--text-light); margin-top: 4px; }
+    .alert-btn {
+        background: var(--primary); color: white; border: none; padding: 4px 10px;
+        font-size: 0.72em; border-radius: 4px; cursor: pointer; margin-top: 4px;
+    }
+
+    /* 页面2：智能问答 */
+    .chat-area {
+        background: white; border-radius: 10px;
+        border: 1px solid var(--border); height: 540px;
+        display: flex; flex-direction: column;
+    }
+    .chat-header {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex; justify-content: space-between; align-items: center;
+        background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+    }
+    .chat-header .name { font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .chat-avatar {
+        width: 32px; height: 32px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display:inline-flex; align-items:center; justify-content:center;
+        color: white; font-weight: bold; font-size: 0.85em;
+    }
+    .chat-messages {
+        padding: 18px 22px;
+        overflow-y: auto;
+        flex: 1;
+        background: #F8FAFC;
+    }
+    .msg { margin-bottom: 16px; display: flex; gap: 10px; }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-bubble {
+        max-width: 72%;
+        padding: 12px 16px;
+        border-radius: 14px;
+        font-size: 0.86em;
+        line-height: 1.55;
+    }
+    .msg.ai .msg-bubble {
+        background: white;
+        border: 1px solid var(--border);
+        border-top-left-radius: 4px;
+    }
+    .msg.user .msg-bubble {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border-top-right-radius: 4px;
+    }
+    .msg-quick {
+        margin-top: 16px;
+        display: flex; flex-wrap: wrap; gap: 7px;
+    }
+    .quick-item {
+        background: white;
+        border: 1px solid var(--secondary);
+        color: var(--primary);
+        padding: 6px 12px;
+        border-radius: 18px;
+        font-size: 0.8em;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .quick-item:hover { background: var(--secondary); color: white; }
+    .msg-source {
+        margin-top: 8px;
+        background: #F8FAFC;
+        border-left: 3px solid var(--secondary);
+        padding: 6px 10px;
+        font-size: 0.74em;
+        color: var(--text-light);
+        border-radius: 0 4px 4px 0;
+    }
+    .chat-input-area {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        background: white;
+    }
+    .chat-input {
+        flex: 1;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        font-size: 0.9em;
+    }
+    .chat-send {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    /* 页面3：经销商评级 */
+    .rating-top {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1.2fr;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .radar-wrap { background: white; border-radius: 10px; padding: 14px 16px; border:1px solid var(--border); }
+    .radar-wrap h4 { margin: 0 0 10px; font-size: 0.9em; color: var(--text); }
+    svg.radar { width: 100%; height: 260px; display: block; }
+
+    .level-badge {
+        background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        border: 1px solid #F59E0B;
+        color: #78350F;
+        padding: 10px 14px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .level-title { font-weight: bold; font-size: 1.3em; }
+    .level-num { background: #78350F; color: white; padding: 2px 10px; border-radius: 5px; font-size: 0.78em;}
+
+    .support-plan { background: white; border-radius:10px; padding:16px 18px; border:1px solid var(--border);}
+    .support-plan h4 { margin:0 0 10px; font-size:0.92em; color: var(--text);}
+    .sup-item {
+        display:flex; align-items:center; gap:10px;
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border-radius: 6px;
+        background: #F8FAFC;
+        font-size: 0.84em;
+    }
+    .sup-check { color: var(--success); font-weight: bold;}
+    .sup-no { color: #CBD5E1; }
+
+    .dealer-table {
+        background: white;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+    }
+    .tbl-header {
+        display: grid;
+        grid-template-columns: 220px 1fr 1fr 1fr 1fr 1fr 110px;
+        background: #F1F5F9;
+        padding: 11px 16px;
+        font-weight: 600;
+        font-size: 0.83em;
+        color: var(--primary);
+    }
+    .tbl-row {
+        display: grid;
+        grid-template-columns: 220px 1fr 1fr 1fr 1fr 1fr 110px;
+        padding: 11px 16px;
+        font-size: 0.83em;
+        border-top: 1px solid var(--border);
+        align-items: center;
+        transition: 0.2s;
+    }
+    .tbl-row:hover { background: #F8FAFC; }
+    .tbl-row.highlight { background: #FEF9C3; }
+    .d-name { font-weight: 600; color: var(--text); }
+    .d-info { font-size: 0.76em; color: var(--text-light); }
+    .score-bar {
+        height: 7px;
+        background: #F1F5F9;
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+    }
+    .score-fill { height: 100%; border-radius: 4px; }
+    .lvl-tag {
+        padding: 3px 10px;
+        border-radius: 5px;
+        font-size: 0.78em;
+        font-weight: bold;
+        display: inline-block;
+    }
+    .lvl-S { background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #78350F; }
+    .lvl-A { background: linear-gradient(135deg, #DBEAFE, #93C5FD); color: #1E40AF; }
+    .lvl-B { background: #E0E7FF; color: #3730A3; }
+    .lvl-C { background: #FEE2E2; color: var(--danger); }
+
+    /* 浮动介绍条 */
+    .proto-note {
+        background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        color: #78350F;
+        padding: 14px 20px;
+        border-radius: 10px;
+        margin: 0 0 18px;
+        border-left: 5px solid #F59E0B;
+        font-size: 0.9em;
+    }
+    .proto-note strong { color: #78350F; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>经销商智能管理 AD 平台 · 产品原型示意</h1>
+    <p>📌 英文全称：Dealer Intelligence Platform | 交付载体：Web 端 + 企微内嵌H5</p>
+    <p style="margin-top:5px;">🏢 服务对象：波士顿科学中国区电生理事业部 · 销售运营负责人 / 渠道销售 / 经销商商务</p>
+</div>
+
+<div class="proto-note">
+    <strong>📄 原型说明：</strong>本页展示 AD 平台三大核心模块的界面交互示意。所有数据均为演示数据，用于传达 AI 产品的设计方向与交互效果，可直接用于向讲师展示方案落地形态。
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">🚨 模块一：渠道风险看板</button>
+    <button class="tab-btn" onclick="switchTab(1)">💬 模块二：智能客服问答</button>
+    <button class="tab-btn" onclick="switchTab(2)">⭐ 模块三：经销商评级系统</button>
+</div>
+
+<!-- ============ 原型页面 1：渠道风险看板 ============ -->
+<div class="tab-content active" id="tab-0">
+<div class="prototype">
+    <div class="sidebar">
+        <div class="sb-logo"><div class="sb-logo-dot">AD</div> 波科电生理 AD平台</div>
+        <ul class="sb-menu">
+            <li class="active"><span class="sb-icon">📊</span> 渠道风险看板 <span class="sb-badge">27</span></li>
+            <li><span class="sb-icon">🤖</span> 智能问答助手</li>
+            <li><span class="sb-icon">📑</span> 投标辅助工具</li>
+            <li><span class="sb-icon">⭐</span> 经销商评级系统</li>
+            <li><span class="sb-icon">📦</span> AI备货预警 <span class="sb-badge" style="background:#F59E0B;">NEW</span></li>
+            <li><span class="sb-icon">💰</span> 对账回款管理</li>
+            <li><span class="sb-icon">📈</span> 经销商数据报表</li>
+            <li style="margin-top:30px; border-top:1px solid #334155; padding-top:16px;"><span class="sb-icon">⚙️</span> 系统设置</li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="topbar">
+            <div class="top-title">🚨 渠道风险智能预警看板</div>
+            <div class="top-right">
+                <select style="padding:6px 10px; border-radius:7px; border:1px solid var(--border); font-size:0.82em; outline:none;">
+                    <option>全国区域</option><option>华东大区</option><option>华南大区</option><option>华北大区</option>
+                </select>
+                <div class="search-box">🔍 搜索经销商/产品批号...</div>
+                <button class="top-btn secondary">📥 导出风险报告</button>
+                <button class="top-btn">🤖 AI一键处置</button>
+            </div>
+        </div>
+
+        <!-- 统计卡 -->
+        <div class="stat-row">
+            <div class="stat-card" style="--card-color: var(--danger);">
+                <div class="stat-lbl">🔴 紧急风险 (7天内到期)</div>
+                <div class="stat-val" style="color: var(--danger);">27</div>
+                <div class="stat-change down">较上周 ↑ +9 项 (需立即处理)</div>
+            </div>
+            <div class="stat-card" style="--card-color: var(--warning);">
+                <div class="stat-lbl">🟠 关注风险 (30天内到期)</div>
+                <div class="stat-val" style="color: var(--warning);">114</div>
+                <div class="stat-change down">较上月 ↑ 12.8%</div>
+            </div>
+            <div class="stat-card" style="--card-color: var(--secondary);">
+                <div class="stat-lbl">📉 本月已避免损失估算</div>
+                <div class="stat-val">¥ 387<span style="font-size:0.6em;">万</span></div>
+                <div class="stat-change">效期调拨+窜货挽回合计</div>
+            </div>
+            <div class="stat-card" style="--card-color: var(--success);">
+                <div class="stat-lbl">✅ 风险处置率 (30天)</div>
+                <div class="stat-val">82.3%</div>
+                <div class="stat-change">↑ AI处置建议采纳率+18%</div>
+            </div>
+        </div>
+
+        <!-- 风险区 -->
+        <div class="risk-grid">
+            <div class="panel">
+                <div class="panel-title">
+                    <h3>📦 耗材效期风险热力图 (华东区域 · 重点经销商)</h3>
+                    <span class="badge b-danger">按效期剩余天数分级着色</span>
+                </div>
+                <div style="margin-bottom: 10px; display: flex; gap: 18px; font-size: 0.74em; justify-content: flex-end; flex-wrap: wrap;">
+                    <span><span style="display:inline-block;width:14px;height:14px;background:#FEE2E2;border-radius:3px;"></span> <15天 报废风险</span>
+                    <span><span style="display:inline-block;width:14px;height:14px;background:#FECACA;"></span> 15-30天</span>
+                    <span><span style="display:inline-block;width:14px;height:14px;background:#FDE68A;"></span> 30-60天</span>
+                    <span><span style="display:inline-block;width:14px;height:14px;background:#BBF7D0;"></span> 60-90天</span>
+                    <span><span style="display:inline-block;width:14px;height:14px;background:#86EFAC;"></span> >90天 正常</span>
+                </div>
+                <div class="heatmap-row">
+                    <div class="h-lbl">产品/经销商</div>
+                    <div class="h-lbl" style="justify-content:center;">FARAPULSE<br>PFA导管</div>
+                    <div class="h-lbl" style="justify-content:center;">POLARx<br>冷冻球囊</div>
+                    <div class="h-lbl" style="justify-content:center;">OPAL HDx<br>标测电极</div>
+                    <div class="h-lbl" style="justify-content:center;">FARAWAVE<br>标测导管</div>
+                    <div class="h-lbl" style="justify-content:center;">鞘管/导丝<br>辅材包</div>
+                    <div class="h-lbl" style="justify-content:center;">合计待调</div>
+                </div>
+                <div class="heatmap-row">
+                    <div class="h-lbl">🏥 上海XX器械</div>
+                    <div class="heatmap-cell" style="background:#FECACA;color:#7F1D1D;">12支<span class="tooltip">批号：FP2603××× <br>剩余11天 | 价值¥13.2万</span></div>
+                    <div class="heatmap-cell" style="background:#FEE2E2;color:#7F1D1D;">4套<span class="tooltip">剩余22天 | 价值¥4.8万</span></div>
+                    <div class="heatmap-cell" style="background:#FDE68A;color:#78350F;">6盒<span class="tooltip">剩余42天</span></div>
+                    <div class="heatmap-cell" style="background:#86EFAC;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#BBF7D0;color:#14532D;">28</div>
+                    <div class="heatmap-cell" style="background:#DC2626;color:white;">¥21.6万</div>
+                </div>
+                <div class="heatmap-row">
+                    <div class="h-lbl">🏥 江苏XX医疗</div>
+                    <div class="heatmap-cell" style="background:#FDE68A;color:#78350F;">8支<span class="tooltip">剩余37天 | 建议调往浙江XX</span></div>
+                    <div class="heatmap-cell" style="background:#BBF7D0;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#FECACA;color:#7F1D1D;">3盒<span class="tooltip">剩余9天</span></div>
+                    <div class="heatmap-cell" style="background:#FEE2E2;color:#7F1D1D;">12<span class="tooltip">剩余21天</span></div>
+                    <div class="heatmap-cell" style="background:#86EFAC;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#F59E0B;color:white;">¥11.2万</div>
+                </div>
+                <div class="heatmap-row">
+                    <div class="h-lbl">🏥 浙江XX健康</div>
+                    <div class="heatmap-cell" style="background:#86EFAC;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#BBF7D0;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#86EFAC;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#FDE68A;color:#78350F;">7<span class="tooltip">剩余56天</span></div>
+                    <div class="heatmap-cell" style="background:#FEE2E2;color:#7F1D1D;">15<span class="tooltip">剩余18天</span></div>
+                    <div class="heatmap-cell" style="background:#10B981;color:white;">¥ 2.8万</div>
+                </div>
+                <div class="heatmap-row">
+                    <div class="h-lbl">🏥 安徽XX医药</div>
+                    <div class="heatmap-cell" style="background:#FDE68A;color:#78350F;">5<span class="tooltip">剩余48天 | 建议调拨</span></div>
+                    <div class="heatmap-cell" style="background:#FECACA;color:#7F1D1D;">6<span class="tooltip">剩余13天 紧急</span></div>
+                    <div class="heatmap-cell" style="background:#BBF7D0;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#86EFAC;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#86EFAC;color:#14532D;">正常</div>
+                    <div class="heatmap-cell" style="background:#F59E0B;color:white;">¥ 8.6万</div>
+                </div>
+                <div style="margin-top: 14px; background:#EFF6FF; border-left:3px solid var(--secondary); padding:9px 14px; border-radius:0 6px 6px 0; font-size:0.82em; color: #1E40AF;">
+                    <strong>🤖 AI跨区调拨建议：</strong> 上海XX 12支FP → 可调拨至 浙江XX (需求缺口+)；江苏XX 3盒OPAL → 建议紧急降价促销给手术量大的南京XX医院；预计挽回损失 <strong style="color:var(--danger);">¥ 17.8万</strong>
+                    <button style="float:right; background:var(--primary); color:white; border:none; padding:5px 14px; border-radius:5px; cursor:pointer; font-size:0.85em;">一键生成调拨单</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <h3>🚨 今日风险提醒 (按严重程度降序)</h3>
+                    <span class="badge b-danger">AI智能处置建议</span>
+                </div>
+                <div class="alert-list">
+                    <div class="alert-item">
+                        <div class="alert-icon exp">⏰</div>
+                        <div class="alert-main">
+                            <div class="alert-title">效期报废预警：上海XX · 12支 PFA导管</div>
+                            <div class="alert-desc">批号 FP2603××× 剩余 <strong style="color:var(--danger);">11 天</strong>过期，价值¥13.2万。<br>📍 建议：调拨至浙江XX医院 (其下月手术量36台，当前库存不足)</div>
+                            <div class="alert-time">AI置信度：98.2% | 建议处理优先级：最高</div>
+                            <button class="alert-btn">📩 生成调拨方案</button>
+                        </div>
+                    </div>
+                    <div class="alert-item" style="border-left: 4px solid var(--accent); background:#FFF7ED;">
+                        <div class="alert-icon cha">🛃</div>
+                        <div class="alert-main">
+                            <div class="alert-title">窜货嫌疑：广东XX · 疑似流向福建</div>
+                            <div class="alert-desc">近 30 天扫描溯源码显示，该经销商销往<strong style="color:var(--danger);">福建泉州 (非授权区)</strong> 的耗材异常激增 <strong style="color:var(--accent);">+312%</strong>，疑似串货。</div>
+                            <div class="alert-time">AI置信度：87.4% | 建议：立即派区域销售核查</div>
+                            <button class="alert-btn" style="background: var(--accent);">🕵️ 生成核查任务单</button>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon exp">⏰</div>
+                        <div class="alert-main">
+                            <div class="alert-title">效期报废预警：江苏XX · 3盒 OPAL HDx</div>
+                            <div class="alert-desc">批号 OP2607××× 剩余 <strong style="color:var(--danger);">9 天</strong>过期，价值¥4.5万。<br>📍 建议：紧急促销给 南京XX医院心内科</div>
+                            <div class="alert-time">AI置信度：96.8% | 优先级：最高</div>
+                            <button class="alert-btn">📩 生成促销通知</button>
+                        </div>
+                    </div>
+                    <div class="alert-item" style="border-left: 4px solid var(--primary); background:#EFF6FF;">
+                        <div class="alert-icon cer">📜</div>
+                        <div class="alert-main">
+                            <div class="alert-title">资质到期提醒：山东XX · 经营许可证</div>
+                            <div class="alert-desc">其《医疗器械经营许可证》<strong style="color:var(--primary);">28 天后</strong>到期，当前有 <strong>3</strong> 个在途投标项目使用了该资质副本，若不及时更新将废标。</div>
+                            <div class="alert-time">AI置信度：100% | 建议：立即自动发送提醒邮件+企微</div>
+                            <button class="alert-btn" style="background:var(--primary);">📨 一键发送催更通知</button>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon cer">📜</div>
+                        <div class="alert-main">
+                            <div class="alert-title">经销商ISO证到期：四川XX</div>
+                            <div class="alert-desc">ISO 13485证书 <strong>36天后</strong>到期</div>
+                            <div class="alert-time">优先级：中</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ============ 原型页面 2：智能问答 ============ -->
+<div class="tab-content" id="tab-1">
+<div class="prototype">
+    <div class="sidebar">
+        <div class="sb-logo"><div class="sb-logo-dot">AD</div> 波科电生理 AD平台</div>
+        <ul class="sb-menu">
+            <li><span class="sb-icon">📊</span> 渠道风险看板</li>
+            <li class="active"><span class="sb-icon">🤖</span> 智能问答助手 <span class="sb-badge">NEW</span></li>
+            <li><span class="sb-icon">📑</span> 投标辅助工具</li>
+            <li><span class="sb-icon">⭐</span> 经销商评级系统</li>
+            <li><span class="sb-icon">📦</span> AI备货预警</li>
+            <li><span class="sb-icon">💰</span> 对账回款管理</li>
+            <li><span class="sb-icon">📈</span> 经销商数据报表</li>
+            <li style="margin-top:30px; border-top:1px solid #334155; padding-top:16px;"><span class="sb-icon">⚙️</span> 系统设置</li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="topbar">
+            <div class="top-title">💬 经销商智能问答助手 · 覆盖操作/政策/维保/投标 4大场景</div>
+            <div class="top-right">
+                <span style="font-size:0.8em; padding:5px 12px; background:#DCFCE7; color:var(--success); border-radius:5px;">🟢 运行中 · RAG知识库已连接 9 个数据源</span>
+            </div>
+        </div>
+
+        <div class="stat-row" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="stat-card" style="--card-color: var(--primary);">
+                <div class="stat-lbl">今日对话轮次</div>
+                <div class="stat-val">328</div>
+                <div class="stat-change">经销商侧自助问答占比 79%</div>
+            </div>
+            <div class="stat-card" style="--card-color: var(--success);">
+                <div class="stat-lbl">标准问题解决率</div>
+                <div class="stat-val">91.4%</div>
+                <div class="stat-change">↑ 较上月 +7.8%</div>
+            </div>
+            <div class="stat-card" style="--card-color: var(--warning);">
+                <div class="stat-lbl">新人上手周期缩短</div>
+                <div class="stat-val">-73%</div>
+                <div class="stat-change">传统3-6月 → AI辅助 2-4周</div>
+            </div>
+            <div class="stat-card" style="--card-color: var(--secondary);">
+                <div class="stat-lbl">节省支持专员精力</div>
+                <div class="stat-val">62%</div>
+                <div class="stat-change">↑ 释放时间用于高价值服务</div>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="chat-header">
+                <div class="name"><span class="chat-avatar">AI</span> 波科电生理 · 经销商专属智能助理</div>
+                <div style="font-size:0.8em; color: var(--text-light);">
+                    <strong style="color:var(--primary);">知识库范围：</strong> 操作手册 | 价格政策 | 分级扶持 | 维保政策 | 投标资质 | 流程SOP
+                </div>
+            </div>
+            <div class="chat-messages" id="chatbox">
+                <div class="msg ai">
+                    <div class="chat-avatar">AI</div>
+                    <div class="msg-bubble">
+                        您好 👋 我是波科电生理经销商智能助理，我可以帮您：<br>
+                        📖 <strong>解答</strong> 产品操作手册/价格政策/分级扶持标准<br>
+                        📑 <strong>查询</strong> 投标资质/注册证/经销授权文件<br>
+                        🛠️ <strong>指导</strong> OPAL设备报修/维保/备件流程<br>
+                        📦 <strong>协助</strong> 订单跟踪/备货建议/对账查询
+                    </div>
+                </div>
+                <div class="msg-quick">
+                    <div class="quick-item" onclick="askQ(this)">2024年S级经销商授信额度政策是怎样的？</div>
+                    <div class="quick-item" onclick="askQ(this)">FARAPULSE 操作手册中关于能量设置的建议？</div>
+                    <div class="quick-item" onclick="askQ(this)">XX省近期投标需要什么资质文件？</div>
+                    <div class="quick-item" onclick="askQ(this)">OPAL HDx 设备报修流程和SLA时效？</div>
+                    <div class="quick-item" onclick="askQ(this)">我当前是A级，如何升级到S级？</div>
+                </div>
+                <div class="msg user" style="margin-top:20px;">
+                    <div style="display:flex; gap:10px; flex-direction:row-reverse;">
+                        <div class="chat-avatar" style="background:#F59E0B;">王</div>
+                        <div class="msg-bubble">我们是安徽XX医药，现在是 A 级，请问需要满足什么条件才能升到 S 级？升级后有什么好处？</div>
+                    </div>
+                </div>
+                <div class="msg ai" style="margin-top:16px;">
+                    <div class="chat-avatar">AI</div>
+                    <div class="msg-bubble">
+                        您好！根据 <strong>2024版《波士顿科学电生理经销商分级管理白皮书》</strong>，A→S 级的升级条件与权益如下：
+                        <br><br>
+                        <strong style="color:var(--primary);">📈 升级条件（近2个季度同时满足）：</strong><br>
+                        &nbsp;&nbsp;① 季度销售额 ≥ <strong>¥800万</strong> (当前您：680万，完成率85%)<br>
+                        &nbsp;&nbsp;② 回款按时率 ≥ <strong>95%</strong> (当前您：93.2%，差距1.8%)<br>
+                        &nbsp;&nbsp;③ 合规风险事件：<strong>0 起</strong> (当前您：✅ 符合)<br>
+                        &nbsp;&nbsp;④ 培训出勤率：≥ <strong>90%</strong> (当前您：✅ 94%)<br>
+                        <br>
+                        <strong style="color:var(--success);">🎁 升级为 S 级后的核心权益：</strong><br>
+                        &nbsp;&nbsp;✅ <strong>授信额度</strong>：¥300万 → ¥600万 (翻倍)<br>
+                        &nbsp;&nbsp;✅ <strong>备货优先级</strong>：Q4旺季优先排产，FARAPULSE导管断货率降低80%<br>
+                        &nbsp;&nbsp;✅ <strong>投标支持</strong>：招投标专员1对1协助，标书初稿AI+人工双审<br>
+                        &nbsp;&nbsp;✅ <strong>返利政策</strong>：季度返利 3% → 5% (多返2个点)
+                        <br><br>
+                        <strong style="color:var(--warning);">💡 AI个性化建议：</strong>您目前差距集中在「销售额+回款按时率」，建议重点攻关 <strong>合肥XX医院</strong> 和 <strong>芜湖XX院</strong> 的PFA项目，预计可拉动 Q3 销售额达标。
+                        <div class="msg-source">📚 数据来源：AD平台 · 经销商评级系统白皮书V3.2 · 财务回款模块 · 销售目标看板</div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input class="chat-input" type="text" placeholder="输入您的问题（支持政策/产品/流程/投标/维保 全场景问答）..." />
+                <button class="chat-send" onclick="alert('示意：消息已发送给AI助理 💬'); ">🚀 发送 (Enter)</button>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ============ 原型页面 3：经销商评级系统 ============ -->
+<div class="tab-content" id="tab-2">
+<div class="prototype">
+    <div class="sidebar">
+        <div class="sb-logo"><div class="sb-logo-dot">AD</div> 波科电生理 AD平台</div>
+        <ul class="sb-menu">
+            <li><span class="sb-icon">📊</span> 渠道风险看板</li>
+            <li><span class="sb-icon">🤖</span> 智能问答助手</li>
+            <li><span class="sb-icon">📑</span> 投标辅助工具</li>
+            <li class="active"><span class="sb-icon">⭐</span> 经销商评级系统</li>
+            <li><span class="sb-icon">📦</span> AI备货预警</li>
+            <li><span class="sb-icon">💰</span> 对账回款管理</li>
+            <li><span class="sb-icon">📈</span> 经销商数据报表</li>
+            <li style="margin-top:30px; border-top:1px solid #334155; padding-top:16px;"><span class="sb-icon">⚙️</span> 系统设置</li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="topbar">
+            <div class="top-title">⭐ 经销商多维评级系统 (S / A / B / C 四级自动打分)</div>
+            <div class="top-right">
+                <select style="padding:6px 10px; border-radius:7px; border:1px solid var(--border); font-size:0.82em; outline:none;">
+                    <option>2026年 Q2 季度考核</option>
+                    <option>2026年 Q1 季度考核</option>
+                </select>
+                <select style="padding:6px 10px; border-radius:7px; border:1px solid var(--border); font-size:0.82em; outline:none;">
+                    <option>全国 (共 328 家)</option><option>S级 (17家)</option><option>A级 (89家)</option><option>B级 (163家)</option><option>C级 (59家)</option>
+                </select>
+                <button class="top-btn secondary">📥 导出评级报告</button>
+                <button class="top-btn">🤖 AI一键生成扶持计划</button>
+            </div>
+        </div>
+
+        <div class="stat-row">
+            <div class="stat-card" style="--card-color:#F59E0B;">
+                <div class="stat-lbl">🏆 S级 头部经销商</div>
+                <div class="stat-val" style="color: #92400E;">17 <span style="font-size:0.55em;">家</span></div>
+                <div class="stat-change">贡献销售额占比 58% | 本季新增 3 家</div>
+            </div>
+            <div class="stat-card" style="--card-color:var(--primary);">
+                <div class="stat-lbl">💎 A级 重点发展经销商</div>
+                <div class="stat-val" style="color: var(--primary);">89 <span style="font-size:0.55em;">家</span></div>
+                <div class="stat-change">潜力最大群体，AI重点扶持对象</div>
+            </div>
+            <div class="stat-card" style="--card-color:#6366F1;">
+                <div class="stat-lbl">📋 B级 普通经销商</div>
+                <div class="stat-val" style="color:#3730A3;">163 <span style="font-size:0.55em;">家</span></div>
+                <div class="stat-change">维持稳定运营，季末自动淘汰2%</div>
+            </div>
+            <div class="stat-card" style="--card-color:var(--danger);">
+                <div class="stat-lbl">⚠️ C级 整改/淘汰预警</div>
+                <div class="stat-val" style="color:var(--danger);">59 <span style="font-size:0.55em;">家</span></div>
+                <div class="stat-change down">其中 14 家触发「连续两季C」强制淘汰条款</div>
+            </div>
+        </div>
+
+        <div class="rating-top">
+            <!-- 雷达图 -->
+            <div class="radar-wrap">
+                <h4>📊 「安徽XX医药」五维雷达得分</h4>
+                <svg class="radar" viewBox="0 0 300 260">
+                    <defs>
+                        <pattern id="p1" width="10" height="10" patternUnits="userSpaceOnUse">
+                            <path d="M0 0L10 10M10 0L0 10" stroke="#CBD5E1" stroke-width="0.5" />
+                        </pattern>
+                    </defs>
+                    <!-- 五边形5层 -->
+                    <polygon points="150,40 240,95 210,200 90,200 60,95" fill="url(#p1)" stroke="#CBD5E1" stroke-width="1"/>
+                    <polygon points="150,65 215,105 195,180 105,180 85,105" fill="white" stroke="#CBD5E1"/>
+                    <polygon points="150,90 190,115 178,160 122,160 110,115" fill="white" stroke="#CBD5E1"/>
+                    <polygon points="150,115 165,125 162,142 138,142 135,125" fill="white" stroke="#CBD5E1"/>
+                    <!-- 数据多边形： 销量(85)、回款(93)、合规(100)、培训(94)、服务(88) 满分100-->
+                    <polygon points="150,52 230,97 195,202 82,182 66,100" fill="#0F52BA" fill-opacity="0.25" stroke="#0F52BA" stroke-width="2"/>
+                    <circle cx="150" cy="52" r="4" fill="#0F52BA"/>
+                    <circle cx="230" cy="97" r="4" fill="#0F52BA"/>
+                    <circle cx="195" cy="202" r="4" fill="#0F52BA"/>
+                    <circle cx="82" cy="182" r="4" fill="#0F52BA"/>
+                    <circle cx="66" cy="100" r="4" fill="#0F52BA"/>
+                    <!-- 轴标签 -->
+                    <text x="150" y="30" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">💰 销量增速 · 85</text>
+                    <text x="258" y="98" text-anchor="start" font-size="11" font-weight="bold" fill="#0F172A">✅ 合规零风险 · 100</text>
+                    <text x="226" y="220" text-anchor="end" font-size="11" font-weight="bold" fill="#0F172A">📚 培训出勤 · 94</text>
+                    <text x="45" y="220" text-anchor="start" font-size="11" font-weight="bold" fill="#0F172A">🛠️ 服务满意度 · 88</text>
+                    <text x="30" y="100" text-anchor="end" font-size="11" font-weight="bold" fill="#0F172A">💳 回款按时 · 93</text>
+                </svg>
+                <div class="level-badge">
+                    <span>当前综合等级：<span class="level-title">A 级</span></span>
+                    <span class="level-num">综合得分 92.0 / 100 · 距S级差 3 分</span>
+                </div>
+                <div style="font-size: 0.78em; color: var(--text-light); margin-top:2px;">
+                    💡 AI自动识别差距项：<span style="color:var(--danger); font-weight:600;">销量增速(差15分)</span>、<span style="color:var(--warning);font-weight:600;">服务满意度(差12分)</span>
+                </div>
+            </div>
+
+            <!-- S级升级要求 -->
+            <div style="background:white; border-radius:10px; padding:16px 18px; border:1px solid var(--border);">
+                <h4 style="margin:0 0 12px; font-size:0.92em;">🎯 S 级 (下一级别) 升级差距项</h4>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div>
+                        <div style="font-size: 0.82em; display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span>💰 Q2 季度销售额 (800万达标)</span>
+                            <span><strong style="color:var(--danger);">680万 / 800万</strong> · 85%</span>
+                        </div>
+                        <div class="score-bar"><div class="score-fill" style="width:85%; background: linear-gradient(90deg,#FCA5A5,#DC2626);"></div></div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.82em; display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span>💳 近3个月回款按时率 (≥95%)</span>
+                            <span><strong style="color:var(--warning);">93.2% / 95%</strong> · 98%</span>
+                        </div>
+                        <div class="score-bar"><div class="score-fill" style="width:93%; background: linear-gradient(90deg,#FDE68A,#F59E0B);"></div></div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.82em; display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span>✅ 合规风险事件 (需 = 0)</span>
+                            <span style="color:var(--success); font-weight:600;">0 起 ✅ 达标</span>
+                        </div>
+                        <div class="score-bar"><div class="score-fill" style="width:100%; background: var(--success);"></div></div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.82em; display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span>📚 培训出勤率 (≥90%)</span>
+                            <span style="color:var(--success); font-weight:600;">94% ✅ 达标</span>
+                        </div>
+                        <div class="score-bar"><div class="score-fill" style="width:94%; background: var(--success);"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI扶持推荐 -->
+            <div class="support-plan">
+                <h4>🤖 AI推荐 · 本季度差异化扶持资源 (已自动匹配)</h4>
+                <div class="sup-item"><span class="sup-check">✅</span> 专属投标协助：招投标专员 1对1 协助3个省级以上大单标书制作</div>
+                <div class="sup-item"><span class="sup-check">✅</span> 备货优先级：FARAPULSE 旺季提前 2 周排产，预留 20 支安全库存</div>
+                <div class="sup-item"><span class="sup-check">✅</span> 授信临时提升：¥300万 → <strong style="color:var(--primary);">¥400万 (过渡期)</strong> Q3末考核达标后升600万</div>
+                <div class="sup-item"><span class="sup-check">✅</span> 区域KOL对接：协助安排合肥/芜湖 2 家核心医院术者带教交流</div>
+                <div class="sup-item"><span class="sup-check">✅</span> AI备货建议：每月 1 号自动推送个性化月度备货清单</div>
+                <div class="sup-item" style="opacity:0.55;"><span class="sup-no">—</span> <del>S级返利 5%：当前按 A 级 3% 执行</del></div>
+                <div class="sup-item" style="opacity:0.55;"><span class="sup-no">—</span> <del>S级全国学术会议优先名额：待升级后解锁</del></div>
+                <button style="margin-top: 12px; width:100%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; border-radius: 7px; padding: 10px 16px; cursor: pointer; font-weight: 600;">💾 确认并执行本季度扶持计划</button>
+            </div>
+        </div>
+
+        <!-- 表格 -->
+        <div class="dealer-table">
+            <div class="tbl-header">
+                <div>经销商名称</div>
+                <div>📊 综合得分</div>
+                <div>💰 销售额增速</div>
+                <div>💳 回款按时率</div>
+                <div>✅ 合规记录</div>
+                <div>📚 培训出勤</div>
+                <div>等级</div>
+            </div>
+            <div class="tbl-row highlight">
+                <div>
+                    <div class="d-name">🏥 安徽XX医药有限公司</div>
+                    <div class="d-info">华东大区 | 授权区域：安徽省全境 · 王经理</div>
+                </div>
+                <div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <div style="flex:1;"><div class="score-bar"><div class="score-fill" style="width:92%; background: linear-gradient(90deg,#93C5FD,#0F52BA);"></div></div></div>
+                        <strong style="font-size:1.05em;">92.0</strong>
+                    </div>
+                </div>
+                <div><strong style="color:var(--danger);">85%</strong></div>
+                <div><strong style="color:var(--warning);">93.2%</strong></div>
+                <div style="color:var(--success); font-weight:600;">0起 ✅</div>
+                <div><strong style="color:var(--success);">94%</strong></div>
+                <div><span class="lvl-tag lvl-A">A 级 · 待升S</span></div>
+            </div>
+            <div class="tbl-row">
+                <div><div class="d-name">🏥 上海XX医疗器械</div><div class="d-info">华东大区 | 上海直辖市</div></div>
+                <div><div style="display:flex; gap:8px;"><div class="score-bar" style="flex:1;"><div class="score-fill" style="width:98.5%; background:#F59E0B;"></div></div><strong>98.5</strong></div></div>
+                <div><strong style="color:var(--success);">99%</strong></div>
+                <div><strong style="color:var(--success);">98%</strong></div>
+                <div style="color:var(--success); font-weight:600;">0起</div>
+                <div><strong>100%</strong></div>
+                <div><span class="lvl-tag lvl-S">★★★ S 级</span></div>
+            </div>
+            <div class="tbl-row">
+                <div><div class="d-name">🏥 江苏XX医疗科技</div><div class="d-info">华东大区 | 江苏</div></div>
+                <div><div style="display:flex; gap:8px;"><div class="score-bar" style="flex:1;"><div class="score-fill" style="width:97%; background:#F59E0B;"></div></div><strong>97.0</strong></div></div>
+                <div><strong style="color:var(--success);">96%</strong></div>
+                <div><strong style="color:var(--success);">97.4%</strong></div>
+                <div style="color:var(--success); font-weight:600;">0起</div>
+                <div><strong style="color:var(--success);">96%</strong></div>
+                <div><span class="lvl-tag lvl-S">★★★ S 级</span></div>
+            </div>
+            <div class="tbl-row">
+                <div><div class="d-name">🏥 浙江XX健康产业</div><div class="d-info">华东大区 | 浙江</div></div>
+                <div><div style="display:flex; gap:8px;"><div class="score-bar" style="flex:1;"><div class="score-fill" style="width:75%; background:#818CF8;"></div></div><strong>75.0</strong></div></div>
+                <div>70%</div>
+                <div><strong>90%</strong></div>
+                <div style="color:var(--success); font-weight:600;">0起</div>
+                <div><strong>82%</strong></div>
+                <div><span class="lvl-tag lvl-B">B 级 · 稳定</span></div>
+            </div>
+            <div class="tbl-row">
+                <div><div class="d-name">🏥 山东XX医疗器械 (连续2季C)</div><div class="d-info" style="color:var(--danger);">华北大区 | 山东 · ⚠️ 触发淘汰预警</div></div>
+                <div><div style="display:flex; gap:8px;"><div class="score-bar" style="flex:1;"><div class="score-fill" style="width:42%; background:var(--danger);"></div></div><strong style="color:var(--danger);">42.0</strong></div></div>
+                <div style="color:var(--danger); font-weight:600;">-8%</div>
+                <div style="color:var(--danger); font-weight:600;">72%</div>
+                <div style="color:var(--danger); font-weight:600;">窜货 1 起</div>
+                <div>58%</div>
+                <div><span class="lvl-tag lvl-C">C 级 · 整改</span></div>
+            </div>
+            <div class="tbl-row">
+                <div><div class="d-name">🏥 四川XX医疗设备</div><div class="d-info">西南大区 | 四川</div></div>
+                <div><div style="display:flex; gap:8px;"><div class="score-bar" style="flex:1;"><div class="score-fill" style="width:88%; background:linear-gradient(90deg,#93C5FD,#0F52BA);"></div></div><strong>88.0</strong></div></div>
+                <div>82%</div>
+                <div><strong style="color:var(--success);">95%</strong></div>
+                <div style="color:var(--success); font-weight:600;">0起</div>
+                <div><strong>90%</strong></div>
+                <div><span class="lvl-tag lvl-A">A 级</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+    function switchTab(idx) {
+        document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active', i===idx));
+        document.querySelectorAll('.tab-content').forEach((c,i)=>c.classList.toggle('active', i===idx));
+        window.scrollTo({ top: 200, behavior: 'smooth' });
+    }
+    function askQ(el) {
+        var chatbox = document.getElementById('chatbox');
+        var userMsg = document.createElement('div');
+        userMsg.className = 'msg user';
+        userMsg.style.marginTop = '16px';
+        userMsg.innerHTML = '<div style="display:flex; gap:10px; flex-direction:row-reverse;"><div class="chat-avatar" style="background:#F59E0B;">王</div><div class="msg-bubble">'+el.innerText+'</div></div>';
+        chatbox.appendChild(userMsg);
+        chatbox.scrollTop = chatbox.scrollHeight;
+        setTimeout(function(){
+            var aiMsg = document.createElement('div');
+            aiMsg.className = 'msg ai';
+            aiMsg.style.marginTop = '16px';
+            aiMsg.innerHTML = '<div class="chat-avatar">AI</div><div class="msg-bubble">我已理解您的问题，正在检索波科经销商知识库 9 个数据源...<br>（此为原型示意，正式产品将基于大模型实时生成精准回答）<div class="msg-source">📚 数据来源：白皮书 · 操作手册 · 财务模块 · 销售目标看板</div></div>';
+            chatbox.appendChild(aiMsg);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }, 600);
+    }
+</script>
+</body>
+</html>

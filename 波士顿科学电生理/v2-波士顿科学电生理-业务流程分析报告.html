@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波士顿科学电生理 - 经销商全生命周期业务流程深度分析 (V2)</title>
+<style>
+    :root {
+        --primary: #0F52BA;
+        --secondary: #00A3E0;
+        --accent: #FF7900;
+        --danger: #DC2626;
+        --success: #059669;
+        --bg: #F8F9FA;
+        --card: #FFFFFF;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border: #E2E8F0;
+    }
+    body {
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 25px;
+        line-height: 1.6;
+    }
+    .container { width: 85%; max-width: 1200px; margin: 0 auto; }
+    .header {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 30px 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .header h1 { margin: 0; font-size: 1.9em; }
+    .header p { margin: 6px 0 0 0; opacity: 0.9; font-size: 0.9em; }
+
+    .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 28px;
+        margin: 22px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        border: 1px solid var(--border);
+    }
+    .card h2 { color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-top: 0; font-size: 1.25em; }
+    .card h3 { color: #1e293b; margin-bottom: 10px; }
+
+    /* 流程时间线 */
+    .process-timeline {
+        position: relative;
+        padding-left: 30px;
+        margin: 25px 0;
+    }
+    .process-timeline::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 5px;
+        bottom: 5px;
+        width: 3px;
+        background: linear-gradient(180deg, var(--primary), var(--secondary));
+        border-radius: 2px;
+    }
+    .process-step {
+        position: relative;
+        margin-bottom: 22px;
+        padding: 16px 20px;
+        border-radius: 10px;
+        background: #F8FAFC;
+        border: 1px solid var(--border);
+        transition: transform 0.2s;
+    }
+    .process-step:hover { transform: translateX(4px); }
+    .process-step::before {
+        content: "";
+        position: absolute;
+        left: -27px;
+        top: 22px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--primary);
+        box-shadow: 0 0 0 4px white, 0 0 0 5px var(--secondary);
+    }
+    .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .step-name { font-weight: bold; color: var(--primary); font-size: 1.02em; }
+    .step-phase { font-size: 0.78em; background: #EFF6FF; color: #1e40af; padding: 3px 10px; border-radius: 5px; }
+
+    .pain-list { margin: 12px 0 0 0; padding-left: 16px; }
+    .pain-item {
+        position: relative;
+        padding: 10px 14px;
+        background: white;
+        border-left: 4px solid var(--danger);
+        border-radius: 0 6px 6px 0;
+        margin-bottom: 9px;
+        font-size: 0.88em;
+    }
+    .pain-item.mid { border-left-color: var(--accent); }
+    .pain-title { font-weight: bold; color: #991B1B; margin-bottom: 3px; }
+    .pain-item.mid .pain-title { color: #9A3412; }
+    .pain-desc { color: var(--text-light); font-size: 0.9em; }
+
+    /* 痛点热力矩阵 */
+    .heat-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1.5fr;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 4px;
+        font-size: 0.9em;
+        align-items: center;
+    }
+    .heat-row.header { font-weight: bold; background: #F1F5F9; }
+    .badge { padding: 3px 9px; border-radius: 4px; font-size: 0.8em; display: inline-block; }
+    .b-red { background: #FEE2E2; color: #991B1B; font-weight: 600; }
+    .b-orange { background: #FFEDD5; color: #9A3412; font-weight: 500; }
+    .b-yellow { background: #FEF9C3; color: #854D0E; }
+    .b-green { background: #DCFCE7; color: #166534; }
+    .b-blue { background: #DBEAFE; color: #1E40AF; }
+
+    .bench-bar {
+        background: #EFF6FF;
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin: 12px 0;
+        border-left: 4px solid var(--secondary);
+        font-size: 0.9em;
+    }
+    .bench-bar strong { color: var(--primary); }
+
+    /* 折叠 */
+    details { margin: 12px 0; }
+    summary { cursor: pointer; font-weight: 600; color: var(--primary); outline: none; padding: 6px 0; }
+    summary:hover { text-decoration: underline; }
+
+    /* 认知负荷徽章 */
+    .load-badge {
+        background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        color: #78350F;
+        padding: 4px 10px;
+        border-radius: 5px;
+        font-size: 0.78em;
+        font-weight: 600;
+        display: inline-block;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>业务流程深度分析报告</h1>
+        <p>📌 分析主体：波士顿科学中国区 · 电生理事业部 · 销售运营部</p>
+        <p>📌 聚焦链路：经销商全生命周期运营（原厂 ↔ 经销商 两端可控环节）</p>
+        <p style="margin-top: 8px;">🔒 不可控环节不做设计：医院HIS/SPD、院内病历、手术室系统均不纳入AI集成范畴</p>
+    </div>
+
+    <div class="card">
+        <h2>📋 业务背景与行业基准</h2>
+        <div class="bench-bar">
+            <strong>市场概况：</strong> 中国电生理高值耗材市场年规模超200亿元，PFA技术进入爆发期（未来2年CAGR≥100%）；采用 <strong>直销 + 区域多级经销商双轨制</strong>，经销商贡献约 70% 出货量。
+        </div>
+        <div class="bench-bar">
+            <strong>行业核心痛点基准（数据来源：中国医疗器械行业协会2024-2025）：</strong>
+            <ul style="margin: 8px 0 0 20px; color: var(--text-light);">
+                <li>高值耗材平均回款周期：<span style="color:#DC2626;font-weight:600;">90-120天</span></li>
+                <li>经销商年平均流失率：<span style="color:#DC2626;font-weight:600;">15-20%</span></li>
+                <li>投标资料人工制作废标率：<span style="color:#DC2626;font-weight:600;">10-15%</span></li>
+                <li>高值耗材效期报废损失：<span style="color:#DC2626;font-weight:600;">销售额 2-5%</span></li>
+                <li>经销商新人独立上手：<span style="color:#DC2626;font-weight:600;">传统模式 3-6 个月</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🛤️ 经销商全生命周期 - 7阶段流程拆解 (可展开查看详情)</h2>
+        <div class="process-timeline">
+            <div class="process-step">
+                <div class="step-header">
+                    <span class="step-name">① 经销商准入与招募</span>
+                    <span class="step-phase">基础保障环节</span>
+                </div>
+                <details>
+                    <summary>展开流程与痛点 →</summary>
+                    <div style="margin-top: 10px; font-size: 0.88em; color: var(--text-light); padding: 0 8px;">
+                        <strong style="color: var(--text);">参与角色：</strong> 渠道销售、渠道合规部、法务、ERP运维<br>
+                        <strong style="color: var(--text);">流程：</strong> 意向资质初筛 → 经营许可证核查 → 区域医院资源评估 → 合同拟定 → 法务审批 → ERP开户授权
+                    </div>
+                    <ul class="pain-list">
+                        <li class="pain-item mid">
+                            <div class="pain-title">资质文件真实性核查纯人工</div>
+                            <div class="pain-desc">靠销售肉眼比对，证照PS风险难识别，虚假资质经销商混入后带来后续合规高风险</div>
+                        </li>
+                        <li class="pain-item mid">
+                            <div class="pain-title">区域经销商重合度缺乏数据支持</div>
+                            <div class="pain-desc">新签经销商是否与现有覆盖医院重叠靠人工记忆判断，易引发同一区域过度竞争价格战与窜货隐患</div>
+                        </li>
+                        <li class="pain-item">
+                            <div class="pain-title">合同条款模板版本混乱</div>
+                            <div class="pain-desc">区域私下修改条款、历史版本存档分散，法务纠纷与权责不清案例高发</div>
+                        </li>
+                    </ul>
+                </details>
+            </div>
+
+            <div class="process-step" style="background: #FEF2F2;">
+                <div class="step-header">
+                    <span class="step-name">② 医院需求提报与订货铺货</span>
+                    <span class="step-phase">💥 核心营收链路</span>
+                </div>
+                <details>
+                    <summary>展开流程与痛点 →</summary>
+                    <div style="margin-top: 10px; font-size: 0.88em; color: var(--text-light); padding: 0 8px;">
+                        <strong style="color: var(--text);">参与角色：</strong> 经销商商务、区域销售、原厂供应链库存部<br>
+                        <strong style="color: var(--text);">流程：</strong> 收集医院手术排期 → 预估耗材需求 → 经销商填单 → 原厂审核库存 → 发货
+                    </div>
+                    <ul class="pain-list">
+                        <li class="pain-item">
+                            <div class="pain-title">需求收集渠道分散，漏单严重</div>
+                            <div class="pain-desc">微信/电话/邮件/Excel 多渠道混合，旺季加急单经常漏记 → 医院临时断货手术取消</div>
+                        </li>
+                        <li class="pain-item">
+                            <div class="pain-title">需求预测纯靠人工经验，偏差大</div>
+                            <div class="pain-desc">经销商凭经验备货，旺季畅销FARAPULSE导管断货率高，淡季冷门品积压 → 效期损失2-5%</div>
+                        </li>
+                        <li class="pain-item">
+                            <div class="pain-title">订单审核人工效率低，响应慢</div>
+                            <div class="pain-desc">行业平均响应时效 3-5 工作日，核对库存/授信耗时久 → 手术排期临近发货慢，医生投诉高</div>
+                        </li>
+                    </ul>
+                </details>
+            </div>
+
+            <div class="process-step" style="background: #FEF2F2;">
+                <div class="step-header">
+                    <span class="step-name">③ 耗材库存效期与流向管理</span>
+                    <span class="step-phase">💥 利润守护链路</span>
+                </div>
+                <details>
+                    <summary>展开流程与痛点 →</summary>
+                    <div style="margin-top: 10px; font-size: 0.88em; color: var(--text-light); padding: 0 8px;">
+                        <strong style="color: var(--text);">参与角色：</strong> 经销商库管、原厂渠道运营、渠道合规部<br>
+                        <strong style="color: var(--text);">流程：</strong> 定期盘点 → 记录批号/效期 → 效期催促/调拨 → 扫描追溯码 → 窜货流向核对
+                    </div>
+                    <ul class="pain-list">
+                        <li class="pain-item">
+                            <div class="pain-title">效期管理纯人工Excel查，临期发现太晚</div>
+                            <div class="pain-desc"><strong>PFA导管等价格高、效期严格，过期直接报废；单支效期损失上万元。</strong>行业平均效期损失占销售额 2-5%</div>
+                        </li>
+                        <li class="pain-item">
+                            <div class="pain-title">库存报表真实性差，原厂难以透视终端消耗</div>
+                            <div class="pain-desc">渠道运营收集的报表与真实库存偏差大，生产计划与区域调拨决策严重依赖猜测</div>
+                        </li>
+                        <li class="pain-item mid">
+                            <div class="pain-title">窜货取证难、处罚滞后 2-3个月</div>
+                            <div class="pain-desc">靠事后抽查追溯码，缺乏AI预警 → 低价窜货扰乱价格体系，打击合规经销商积极性，年流失率15-20%</div>
+                        </li>
+                    </ul>
+                </details>
+            </div>
+
+            <div class="process-step" style="background: #FEF2F2;">
+                <div class="step-header">
+                    <span class="step-name">④ 对账回款与财务结算</span>
+                    <span class="step-phase">💥 现金流健康链路</span>
+                </div>
+                <details>
+                    <summary>展开流程与痛点 →</summary>
+                    <div style="margin-top: 10px; font-size: 0.88em; color: var(--text-light); padding: 0 8px;">
+                        <strong style="color: var(--text);">参与角色：</strong> 经销商财务、原厂财务对账部、渠道销售<br>
+                        <strong style="color: var(--text);">流程：</strong> 医院消耗核对 → 原厂出库对比 → 差异分析 → 开票 → 销售催款 → 核销
+                    </div>
+                    <ul class="pain-list">
+                        <li class="pain-item">
+                            <div class="pain-title">术中拆包与系统录入时间差，账实不符率高</div>
+                            <div class="pain-desc">紧急拆包登记滞后，对账条目逐条核对极耗人力 → 行业对账争议率8-12%，整体回款周期拉长至 90-120 天</div>
+                        </li>
+                        <li class="pain-item">
+                            <div class="pain-title">回款进度跟踪靠销售人工记，坏账风险高</div>
+                            <div class="pain-desc">销售夹在医院和经销商之间反复沟通催款，账期拖长、呆坏账时有发生；经销商授信被占影响后续下单</div>
+                        </li>
+                    </ul>
+                </details>
+            </div>
+
+            <div class="process-step" style="background: #FEF2F2;">
+                <div class="step-header">
+                    <span class="step-name">⑤ 投标支持与学术配套服务</span>
+                    <span class="step-phase">💥 增量商机链路</span>
+                </div>
+                <details>
+                    <summary>展开流程与痛点 →</summary>
+                    <div style="margin-top: 10px; font-size: 0.88em; color: var(--text-light); padding: 0 8px;">
+                        <strong style="color: var(--text);">参与角色：</strong> 原厂招投标专员、区域销售、市场学术部<br>
+                        <strong style="color: var(--text);">流程：</strong> 解读医院招标文件 → 整理资质/案例 → 标书制作 → 组织学术会议 → 销售跟进
+                    </div>
+                    <ul class="pain-list">
+                        <li class="pain-item">
+                            <div class="pain-title">标书制作全靠人工，废标率高</div>
+                            <div class="pain-desc">每家医院评分细则不同，人工整理易错漏 → <strong>行业废标率10-15%，大量销售精力浪费在非核心资料整理上</strong></div>
+                        </li>
+                        <li class="pain-item">
+                            <div class="pain-title">资质文件有效期提醒不及时</div>
+                            <div class="pain-desc">ISO证/注册证/授权书等有效期不一，偶发提交时已过期直接废标 → 错失中标+经销商满意度大幅下降</div>
+                        </li>
+                        <li class="pain-item mid">
+                            <div class="pain-title">会议纪要与跟进动作全靠人工记录</div>
+                            <div class="pain-desc">会后谁跟进哪位KOL、跟进什么问题，记录分散漏跟进严重 → KOL培育低效，学术转化订单率低</div>
+                        </li>
+                    </ul>
+                </details>
+            </div>
+
+            <div class="process-step">
+                <div class="step-header">
+                    <span class="step-name">⑥ 经销商考核评级与扶持</span>
+                    <span class="step-phase">增长动力链路</span>
+                </div>
+                <details>
+                    <summary>展开流程与痛点 →</summary>
+                    <div style="margin-top: 10px; font-size: 0.88em; color: var(--text-light); padding: 0 8px;">
+                        <strong style="color: var(--text);">参与角色：</strong> 渠道运营、区域销售<br>
+                        <strong style="color: var(--text);">流程：</strong> 跨系统汇总数据 → 填写主观评分 → 区域评审会讨论定级 → 匹配扶持资源
+                    </div>
+                    <ul class="pain-list">
+                        <li class="pain-item mid">
+                            <div class="pain-title">考核数据跨系统，人工出报表慢</div>
+                            <div class="pain-desc">ERP(销量)+财务(回款)+CRM(投诉)不打通，月底出分耗时1-2周 → 扶持资源分配错过最佳窗口</div>
+                        </li>
+                        <li class="pain-item mid">
+                            <div class="pain-title">主观因素权重高，扶持分配不公平</div>
+                            <div class="pain-desc">考核打分主观印象占比高，销售关系好坏影响定级 → 腰部经销商得不到足够扶持，两极分化加剧</div>
+                        </li>
+                    </ul>
+                </details>
+            </div>
+
+            <div class="process-step">
+                <div class="step-header">
+                    <span class="step-name">⑦ 售后设备维保与培训支持</span>
+                    <span class="step-phase">服务留存链路</span>
+                </div>
+                <details>
+                    <summary>展开流程与痛点 →</summary>
+                    <div style="margin-top: 10px; font-size: 0.88em; color: var(--text-light); padding: 0 8px;">
+                        <strong style="color: var(--text);">参与角色：</strong> 临床工程师、售后支持、临床支持专员<br>
+                        <strong style="color: var(--text);">流程：</strong> 电话报修 → 客服派单 → 工程师上门/远程 → 备件更换 → 培训
+                    </div>
+                    <ul class="pain-list">
+                        <li class="pain-item mid">
+                            <div class="pain-title">报修派单靠人工判断，响应时效波动大</div>
+                            <div class="pain-desc">客服凭经验派工程师，缺乏就近/擅长机型的智能路由 → 行业平均闭环时效 3-7 天</div>
+                        </li>
+                        <li class="pain-item mid">
+                            <div class="pain-title">新人上手周期长，培训资源消耗大</div>
+                            <div class="pain-desc">操作手册几百页死记硬背，新人独立上手需3-6个月 → 无法快速支撑医院订单，拖累产出爬坡速度</div>
+                        </li>
+                    </ul>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🔥 全链路核心痛点严重度热力矩阵</h2>
+        <div class="heat-row header">
+            <div>痛点名称</div>
+            <div>发生频率</div>
+            <div>严重程度</div>
+            <div>对应AI赋能方向</div>
+        </div>
+        <div class="heat-row"><div>效期报废损失</div><div><span class="badge b-orange">每月高频</span></div><div><span class="badge b-red">极高</span></div><div>AI效期预警+跨区调拨推荐</div></div>
+        <div class="heat-row"><div>标书人工废标</div><div><span class="badge b-red">每周多单</span></div><div><span class="badge b-red">极高</span></div><div>投标辅助自动生成+资质校验</div></div>
+        <div class="heat-row"><div>订货预测偏差</div><div><span class="badge b-red">每周高频</span></div><div><span class="badge b-red">高</span></div><div>AI备货建议+安全库存预警</div></div>
+        <div class="heat-row"><div>回款对账低效</div><div><span class="badge b-red">每月月结</span></div><div><span class="badge b-red">高</span></div><div>智能对账助手+回款催缴提醒</div></div>
+        <div class="heat-row"><div>窜货滞后处罚</div><div><span class="badge b-orange">月度</span></div><div><span class="badge b-red">高</span></div><div>流向异常AI监控+窜货预警</div></div>
+        <div class="heat-row"><div>新人培训慢</div><div><span class="badge b-yellow">随招聘</span></div><div><span class="badge b-orange">中高</span></div><div>智能问答知识库+AI操作手册问答</div></div>
+        <div class="heat-row"><div>考核主观不公平</div><div><span class="badge b-yellow">季/年</span></div><div><span class="badge b-orange">中</span></div><div>自动多维打分评级系统</div></div>
+    </div>
+
+    <div class="card">
+        <h2>⚡ 极高认知负荷岗位清单 (Critical Load)</h2>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+            <div style="background: linear-gradient(135deg, #FEF3C7, #FFFBEB); border:1px solid #FDE68A; padding:16px; border-radius:10px;">
+                <span class="load-badge">极高认知负荷</span>
+                <h4 style="margin:10px 0 4px 0;">渠道运营专员 - 月度库存核对</h4>
+                <p style="font-size:0.88em; color:#78350F; margin:0;">每月核对数十家经销商库存Excel真实性，人工比对大量批号数据，极易出错且效率极低</p>
+            </div>
+            <div style="background: linear-gradient(135deg, #FEF3C7, #FFFBEB); border:1px solid #FDE68A; padding:16px; border-radius:10px;">
+                <span class="load-badge">极高认知负荷</span>
+                <h4 style="margin:10px 0 4px 0;">招投标专员 - 标书制作</h4>
+                <p style="font-size:0.88em; color:#78350F; margin:0;">每周多标并行，每家评分细则不同、资质文件各异，人工逐条核对极易出错漏导致废标</p>
+            </div>
+            <div style="background: linear-gradient(135deg, #FEF3C7, #FFFBEB); border:1px solid #FDE68A; padding:16px; border-radius:10px;">
+                <span class="load-badge">极高认知负荷</span>
+                <h4 style="margin:10px 0 4px 0;">财务对账部 - 月结差异处理</h4>
+                <p style="font-size:0.88em; color:#78350F; margin:0;">月度对账差异逐条人工追溯跨系统记录，效率极低，拉长整体回款周期至90-120天</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

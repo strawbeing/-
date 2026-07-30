@@ -1,0 +1,182 @@
+title: "波士顿科学电生理 AD平台 · MVP里程碑路线图 (从战略到落地 2026Q3-2027Q2)"
+timeline:
+  start: "2026-07"
+  end: "2027-06"
+lanes:
+  - name: "📊 战略规划与数据基建"
+    color: "#0F52BA"
+  - name: "🤖 核心AI功能开发 (Quick Wins)"
+    color: "#00A3E0"
+  - name: "🏢 AD平台前端与系统集成"
+    color: "#10B981"
+  - name: "🎯 业务试点与北极星指标达成"
+    color: "#FF7900"
+
+milestones:
+  - name: "Kickoff · 经销商试点范围锁定(20家S+A级头部)"
+    lane: "📊 战略规划与数据基建"
+    start: "2026-07-15"
+    end: "2026-07-31"
+    progress: 100
+    description: "圈定华东/华南20家头部经销商作为首期试点；数据治理：打通ERP订单/财务应收/合规/培训数据接口"
+    dependencies: []
+    deliverables: ["试点经销商名单V1", "数据接口方案文档", "AD平台V0.1基础设施部署"]
+    northstarImpact: "北极星启动基线：86.3万/月 (2026Q2)"
+    risk: "低"
+
+  - name: "Data Lake · 渠道知识库RAG上线(9大数据源)"
+    lane: "📊 战略规划与数据基建"
+    start: "2026-08-01"
+    end: "2026-08-20"
+    progress: 85
+    description: "9类知识库向量化入库：操作手册/价格政策/分级白皮书/维保/资质/投标模板/物流政策/培训视频/合规红线"
+    dependencies: ["Kickoff · 经销商试点范围锁定(20家S+A级头部)"]
+    deliverables: ["向量数据库索引", "知识库覆盖率检测报告(目标≥98%)"]
+    northstarImpact: "为A5智能问答上线打基础，新人周期从3-6月→2月的70%完成"
+    risk: "中"
+
+  - name: "A5 · 智能问答助手 MVP 上线 (企微+Web)"
+    lane: "🤖 核心AI功能开发 (Quick Wins)"
+    start: "2026-08-10"
+    end: "2026-09-10"
+    progress: 60
+    description: "RAG大模型上线；9类知识库问答；答案溯源引用原文；超范围自动升级转人工工单；覆盖100+标准问题"
+    dependencies: ["Data Lake · 渠道知识库RAG上线(9大数据源)"]
+    deliverables: ["企微侧边栏H5组件", "AD平台对话页面", "30条核心场景测试用例全通过"]
+    successMetrics: ["自助解决率≥85%", "平均响应≤5秒", "答案准确率≥92%"]
+    northstarImpact: "新人产能↑；重复答疑精力释放60% → 服务覆盖经销商数量+20%"
+    risk: "中"
+
+  - name: "A3 · 投标资料自动生成+资质校验 MVP"
+    lane: "🤖 核心AI功能开发 (Quick Wins)"
+    start: "2026-08-25"
+    end: "2026-10-15"
+    progress: 30
+    description: "PDF评分细则抽取；RAG匹配原厂资质+历史高分案例；Word标书初稿一键生成；废标风险检测(30天到期红线拦截)"
+    dependencies: ["Data Lake · 渠道知识库RAG上线(9大数据源)"]
+    deliverables: ["标书自动生成器(上传PDF→下载Word)", "资质有效期实时监控API", "近3年中标案例结构化库(≥120份)"]
+    successMetrics: ["标书初稿≤1小时出稿", "废标率15%→≤5%", "实际中标率+5pp"]
+    northstarImpact: "★★★最大贡献★★★：投标中标率 15%→25%，直接拉动新增出货量"
+    risk: "中 (资质更新时效要求高)"
+
+  - name: "A6 · 智能对账助手+回款催缴机器人"
+    lane: "🤖 核心AI功能开发 (Quick Wins)"
+    start: "2026-09-01"
+    end: "2026-10-30"
+    progress: 25
+    description: "原厂出库明细 vs 经销商医院消耗 自动AI比对；差异项自动识别归因；账龄分层(60/90/120天)差异化催缴话术自动生成；企微卡片一键发送"
+    dependencies: ["Kickoff · 经销商试点范围锁定(20家S+A级头部)"]
+    deliverables: ["对账差异自动比对引擎", "账龄分层催缴话术模板(5档力度)", "企微回款提醒卡片模板"]
+    successMetrics: ["对账争议率8%→≤3%", "回款周期105天→84天(-20%)", "超期应收占比18%→≤12%"]
+    northstarImpact: "资金占压释放 → 经销商下单能力提升，坏账风险降低"
+    risk: "低"
+
+  - name: "AD平台 · 风险看板旗舰模块前端 (A1模块)"
+    lane: "🏢 AD平台前端与系统集成"
+    start: "2026-08-15"
+    end: "2026-09-30"
+    progress: 45
+    description: "效期热力图(经销商×产品) + 窜货流向异常检测卡 + 资质到期日历预警 + AI调拨建议一键生成调拨单"
+    dependencies: ["Kickoff · 经销商试点范围锁定(20家S+A级头部)"]
+    deliverables: ["效期风险热力图组件", "窜货嫌疑检测UI", "资质日历告警组件"]
+    successMetrics: ["效期报废预警覆盖100%批号", "窜货嫌疑检出率≥90%"]
+    northstarImpact: "效期/窜货/资质三大利润出血点止血，单商月利润↑2-3万"
+    risk: "低"
+
+  - name: "AD平台 · 统一账号/权限/集成上线"
+    lane: "🏢 AD平台前端与系统集成"
+    start: "2026-09-15"
+    end: "2026-11-15"
+    progress: 20
+    description: "SSO集成波科员工账号；经销商角色权限体系；企微消息推送通道打通；ERP/财务/UDI数据ETL稳定运行"
+    dependencies: ["AD平台 · 风险看板旗舰模块前端 (A1模块)"]
+    deliverables: ["统一SSO登录页", "经销商S/A/B/C角色权限配置", "数据ETL监控大屏"]
+    northstarImpact: "AD平台 6大模块统一入口，用户体验一致性↑"
+    risk: "中"
+
+  - name: "A1 · 渠道风险三剑客看板 正式试点 (MVP1 交付里程碑)"
+    lane: "🤖 核心AI功能开发 (Quick Wins)"
+    start: "2026-10-01"
+    end: "2026-11-30"
+    progress: 15
+    description: "效期+窜货+资质 三合一预警；每周一09:00自动推送企微风险周报；AI处置建议采纳率追踪；红黄绿处置闭环状态机"
+    dependencies: ["AD平台 · 风险看板旗舰模块前端 (A1模块)"]
+    deliverables: ["三合一风险预警看板V1.0", "每周风险推送企微卡片", "风险处置闭环状态追踪"]
+    successMetrics: ["效期损失2-5%→≤1%", "窜货发现时效2月→3天", "资质过期废标=0"]
+    northstarImpact: "MVP1结束达成：经销商单月平均销售额 ≈ 95-98万/月 (↑10%+)"
+    risk: "低"
+
+  - name: "🎯 MVP1 Quick Wins 试点验收 & 北极星一阶达成"
+    lane: "🎯 业务试点与北极星指标达成"
+    start: "2026-12-01"
+    end: "2026-12-20"
+    progress: 5
+    description: "20家试点经销商验收；A1/A3/A5/A6 4模块综合评估；北极星指标一阶达成检测(目标95万+)；输出规模化推广方案"
+    dependencies: ["A1 · 渠道风险三剑客看板 正式试点 (MVP1 交付里程碑)", "A3 · 投标资料自动生成+资质校验 MVP", "A5 · 智能问答助手 MVP 上线 (企微+Web)", "A6 · 智能对账助手+回款催缴机器人"]
+    deliverables: ["MVP1试点验收报告V1.0", "北极星指标达成仪表盘", "规模化推广方案(80家经销商Q1上线)"]
+    northstarImpact: "✅ 北极星一阶目标达成：2026Q4 平均 ≈ 96.5万/月 (↑11.8%)"
+    risk: "低"
+
+  - name: "A2 · AI备货与前置货柜推荐系统 (Big Bet 1)"
+    lane: "🤖 核心AI功能开发 (Quick Wins)"
+    start: "2026-11-15"
+    end: "2027-02-15"
+    progress: 5
+    description: "Prophet时序预测模型上线；6个月历史订单+手术淡旺季特征+经销商自报排期输入；每月1号个性化备货清单推送+安全库存阈值建议；滞销品跨区调拨匹配"
+    dependencies: ["🎯 MVP1 Quick Wins 试点验收 & 北极星一阶达成", "AD平台 · 统一账号/权限/集成上线"]
+    deliverables: ["AI备货时序预测模型", "个性化备货清单邮件+企微推送", "滞销品跨区匹配引擎"]
+    successMetrics: ["畅销品断货率20%→≤7%", "库龄>180天占比15%→≤6%", "AI备货采纳率≥80%"]
+    northstarImpact: "断货商机80%挽回 → 额外出货贡献"
+    risk: "中"
+
+  - name: "A7 · 经销商多维评级与扶持匹配 (Big Bet 2)"
+    lane: "🤖 核心AI功能开发 (Quick Wins)"
+    start: "2026-12-15"
+    end: "2027-03-15"
+    progress: 0
+    description: "5维度(销量/回款/合规/培训/服务)自动打分雷达图；S/A/B/C分级；AI匹配差异化扶持资源包(授信/投标协助/备货/培训)；每季度自动迭代并推送申诉通道"
+    dependencies: ["A6 · 智能对账助手+回款催缴机器人"]
+    deliverables: ["5维自动打分雷达图组件", "分级扶持资源包匹配规则引擎", "季度申诉流"]
+    successMetrics: ["腰部经销商增速8%→≥20%", "定级申诉率25%→≤5%", "报表周期2周→T+1出分"]
+    northstarImpact: "腰部经销商(价值贡献主力)增速拉升 → 北极星二阶加速上行"
+    risk: "中"
+
+  - name: "🎯 MVP2 Big Bets 深化验收 & 北极星二阶达成"
+    lane: "🎯 业务试点与北极星指标达成"
+    start: "2027-03-16"
+    end: "2027-04-15"
+    progress: 0
+    description: "A2+A7 两大Big Bet模块上线验收；规模化80家经销商；北极星二阶达成检测(目标108万+)；全渠道推广方案制定"
+    dependencies: ["A2 · AI备货与前置货柜推荐系统 (Big Bet 1)", "A7 · 经销商多维评级与扶持匹配 (Big Bet 2)"]
+    deliverables: ["MVP2阶段验收报告", "80家经销商规模化推广进度", "北极星二阶达成仪表盘"]
+    northstarImpact: "✅ 北极星二阶目标达成：2027Q1 平均 ≈ 109万/月 (↑26%+)"
+    risk: "低"
+
+  - name: "A4/A8 · 长效基建能力补齐 (准入识别+会议纪要)"
+    lane: "🤖 核心AI功能开发 (Quick Wins)"
+    start: "2027-02-15"
+    end: "2027-05-30"
+    progress: 0
+    description: "A4 经销商资质OCR+区域重合冲突检测自动准入评估；A8 学术会议ASR转写+待办提取+KOL线索智能分级(高/中/低)自动分配销售跟进"
+    dependencies: ["🎯 MVP2 Big Bets 深化验收 & 北极星二阶达成"]
+    deliverables: ["准入OCR识别+冲突检测", "会议纪要生成器+线索分配看板"]
+    successMetrics: ["准入审批缩短50%", "KOL跟进遗漏率↓50%"]
+    northstarImpact: "运营效率整体再升一级，长尾效率提升补全"
+    risk: "低"
+
+  - name: "🎯 AD平台全量上线 & 北极星年度目标终极达成"
+    lane: "🎯 业务试点与北极星指标达成"
+    start: "2027-06-01"
+    end: "2027-06-30"
+    progress: 0
+    description: "AD平台V2.0正式面向全国328家经销商全量上线；年度北极星终极校验；形成完整AI产品闭环白皮书，向集团亚太区输出最佳实践"
+    dependencies: ["A4/A8 · 长效基建能力补齐 (准入识别+会议纪要)"]
+    deliverables: ["AD平台V2.0正式版", "年度北极星达成报告", "亚太区AI赋能经销商最佳实践白皮书"]
+    northstarImpact: "✅✅✅ 终极目标达成：2027Q2 平均 116.5万/月 (↑35% YoY)，电生理渠道市占率+8pp"
+    risk: "低"
+
+insights:
+  - "Quick Wins 四件套(A1风险/A3投标/A5问答/A6对账) 是前6个月的核心攻坚重点，贡献北极星增量的 70%+"
+  - "数据治理先行：知识库RAG(9数据源) + ERP/财务/UDI数据打通 决定了后续所有AI功能的天花板，必须前置"
+  - "北极星传导必须量化：每个里程碑标注「此阶段对单商月销售额贡献增量」，避免空谈AI价值"
+  - "分阶段验收：每阶段有明确的业务指标达成红线，达标才能进入下一阶段，避免AI项目无限延期"
